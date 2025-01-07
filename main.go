@@ -1,13 +1,12 @@
 package main
 
 import (
+	"fmt"
 	"groupie-tracker/handlers"
 	"log"
 	"net/http"
 	"os"
 )
-
-// locations to be checkbox
 
 func main() {
 	os.Setenv("myData", "https://groupietrackers.herokuapp.com/api/artists")
@@ -18,5 +17,6 @@ func main() {
 	http.HandleFunc("/", handlers.HomeHandler)
 	http.HandleFunc("/artist/", handlers.HandleArtist)
 
+	fmt.Println("Server is running on port 8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
