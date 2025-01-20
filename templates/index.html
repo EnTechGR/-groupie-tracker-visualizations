@@ -8,10 +8,7 @@
 </head>
 <body>
     <header>
-    <!-- Add this condition to show back button only when filters are active -->
-        {{if .HasFilters}}
-            <a href="/" class="back-button">← Back</a>
-        {{end}}
+        <a href="/" class="back-button">← Back</a>
         <h1>Groupie Tracker</h1>
     </header>
 
@@ -19,7 +16,7 @@
         <input type="checkbox" id="filter-toggle" class="filter-toggle">
         <label for="filter-toggle" class="filter-button">Filters ▼</label>
     
-        <form class="filter-content" method="GET">
+        <form class="filter-content">
             <div class="filter-section">
                 <h3>Creation Date</h3>
                 <div class="range-filter">
@@ -96,6 +93,10 @@
         </a>
         {{end}}
     </div>
+    <div class="no-results" style="display: none; text-align: center; padding: 2rem;">
+        <p>No artists found matching your filters.</p>
+    </div>
 
     <script src="/static/js/filter.js"></script>
+</body>
 </html>

@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"encoding/json"
 	"groupie-tracker/data" // Import the package to fetch data about artists
 	"groupie-tracker/filter"
 
@@ -14,18 +15,13 @@ import (
 // and it will panic if there are errors in template files.
 var Templates = template.Must(template.ParseGlob("templates/*.html"))
 
-// HomeHandler handles requests to the home page ("/")
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
-	// Check if the requested URL path is "/" (the home page)
 	if r.URL.Path != "/" {
-		// If not, return a 404 Not Found response with an error message
 		RenderErrorTemplate(w, http.StatusNotFound, "Page Not Found")
 		return
 	}
 
-	// Fetch the list of artists from the data package
 	artists, err := data.FetchArtists()
-	// If there is an error fetching the data, return a 500 Internal Server Error response
 	if err != nil {
 		RenderErrorTemplate(w, http.StatusInternalServerError, "unable to fetch artists")
 		return
@@ -33,44 +29,54 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	availableLocations := filter.GetUniqueLocations(artists)
 
-	var filteredArtists []models.Artist
-
-	// Apply filters only if there are query parameters
-	if len(r.URL.Query()) > 0 {
-		filters := filter.Filters{
-			CreationDateMin: filter.GetIntParam(r, "CreationDateMin", 1960),
-			CreationDateMax: filter.GetIntParam(r, "CreationDateMax", 2024),
-			FirstAlbumMin:   filter.GetIntParam(r, "albumMin", 1960),
-			FirstAlbumMax:   filter.GetIntParam(r, "albumMax", 2024),
-			MemberMin:       filter.GetIntParam(r, "memberMin", 1),
-			MemberMax:       filter.GetIntParam(r, "memberMax", 8),
-			Locations:       r.Form["locations"],
-		}
-		filteredArtists = FilterArtists(artists, filters)
-	} else {
-		// If no filters, show all artists
-		filteredArtists = artists
-	}
-
-	// Prepare the data to pass to the HTML template
-	// The data contains a slice of Artist objects
+	// Always show all artists on initial page load, regardless of URL parameters
 	data := struct {
 		Artists            []models.Artist
-		HasFilters         bool
 		AvailableLocations []filter.LocationsByCountry
 	}{
-		Artists:            filteredArtists,
-		HasFilters:         len(r.URL.Query()) > 0,
+		Artists:            artists, // Use all artists, not filtered
 		AvailableLocations: availableLocations,
 	}
 
-	// Render the "index.html" template with the prepared data
 	err = Templates.ExecuteTemplate(w, "index.html", data)
-	// If there's an error rendering the template, return a 500 Internal Server Error response
 	if err != nil {
 		RenderErrorTemplate(w, http.StatusInternalServerError, "could not execute template")
 		return
 	}
+}
+
+func FilterArtistsHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	err := r.ParseForm()
+	if err != nil {
+		http.Error(w, "Unable to parse form", http.StatusBadRequest)
+		return
+	}
+
+	artists, err := data.FetchArtists()
+	if err != nil {
+		http.Error(w, "Unable to fetch artists", http.StatusInternalServerError)
+		return
+	}
+
+	filters := filter.Filters{
+		CreationDateMin: filter.GetIntParam(r, "CreationDateMin", 1960),
+		CreationDateMax: filter.GetIntParam(r, "CreationDateMax", 2024),
+		FirstAlbumMin:   filter.GetIntParam(r, "albumMin", 1960),
+		FirstAlbumMax:   filter.GetIntParam(r, "albumMax", 2024),
+		MemberMin:       filter.GetIntParam(r, "memberMin", 1),
+		MemberMax:       filter.GetIntParam(r, "memberMax", 8),
+		Locations:       r.Form["locations"],
+	}
+
+	filteredArtists := FilterArtists(artists, filters)
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(filteredArtists)
 }
 
 func FilterArtists(artists []models.Artist, filters filter.Filters) []models.Artist {
