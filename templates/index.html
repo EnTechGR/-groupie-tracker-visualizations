@@ -8,94 +8,96 @@
 </head>
 <body>
     <header>
-        <a href="/" class="back-button">← Back</a>
         <h1>Groupie Tracker</h1>
     </header>
 
-    <div class="filter-dropdown">
-        <input type="checkbox" id="filter-toggle" class="filter-toggle">
-        <label for="filter-toggle" class="filter-button">Filters ▼</label>
-    
-        <form class="filter-content">
-            <div class="filter-section">
-                <h3>Creation Date</h3>
-                <div class="range-filter">
-                    <input type="range" name="CreationDateMin" min="1960" max="2024" value="1960">
-                    <input type="range" name="CreationDateMax" min="1960" max="2024" value="2024">
-                    <div class="range-values">
-                        <span>1960</span> - <span>2024</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="filter-section">
-                <h3>First Album Year</h3>
-                <div class="range-filter">
-                    <input type="range" name="albumMin" min="1960" max="2024" value="1960">
-                    <input type="range" name="albumMax" min="1960" max="2024" value="2024">
-                    <div class="range-values">
-                        <span>1960</span> - <span>2024</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="filter-section">
-                <h3>Number of Members</h3>
-                <div class="range-filter">
-                    <input type="range" name="memberMin" min="1" max="8" value="1">
-                    <input type="range" name="memberMax" min="1" max="8" value="8">
-                    <div class="range-values">
-                        <span>1</span> - <span>8</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="filter-section">
-                <h3>Locations</h3>
-                <div class="locations-filter">
-                    {{range .AvailableLocations}}
-                    <div class="country-section">
-                        <div class="country-header" data-country="{{.Country}}">
-                            <span>{{.Country}}</span>
-                            <svg class="arrow-icon" viewBox="0 0 24 24">
-                                <path d="M7 10l5 5 5-5z"/>
-                            </svg>
-                        </div>
-                        <div class="cities-container">
-                            {{range .Cities}}
-                            <label class="location-checkbox">
-                                <input type="checkbox" name="locations" value="{{.}}">
-                                <span>{{.}}</span>
-                            </label>
-                            {{end}}
+    <main class="content-wrapper">
+        <!-- Filters on the left -->
+        <div class="filters-sidebar">
+            <h2>Filters</h2>
+            <form class="filter-content">
+                <div class="filter-section">
+                    <h3>Creation Date</h3>
+                    <div class="range-filter">
+                        <input type="range" name="CreationDateMin" min="1960" max="2024" value="1960">
+                        <input type="range" name="CreationDateMax" min="1960" max="2024" value="2024">
+                        <div class="range-values">
+                            <span>1960</span> - <span>2024</span>
                         </div>
                     </div>
-                    {{end}}
                 </div>
-            </div>
 
-            <div class="filter-actions">
-                <button type="reset" class="reset-button">Reset</button>
-                <button type="submit" class="apply-button">Apply</button>
-            </div>
-        </form>
-    </div>
+                <div class="filter-section">
+                    <h3>First Album Year</h3>
+                    <div class="range-filter">
+                        <input type="range" name="albumMin" min="1960" max="2024" value="1960">
+                        <input type="range" name="albumMax" min="1960" max="2024" value="2024">
+                        <div class="range-values">
+                            <span>1960</span> - <span>2024</span>
+                        </div>
+                    </div>
+                </div>
 
-    <div class="artist-grid">
-        {{range .Artists}}
-        <a href="/artist/{{.ID}}" class="artist-card">
-            <img src="{{.Image}}" alt="{{.Name}}" loading="lazy">
-            <div class="card-content">
-                <h2>{{.Name}}</h2>
-                <p class="creation-date">Since {{.CreationDate}}</p>
-                <p class="first-album">First Album: {{.FirstAlbum}}</p>
+                <div class="filter-section">
+                    <h3>Number of Members</h3>
+                    <div class="range-filter">
+                        <input type="range" name="memberMin" min="1" max="8" value="1">
+                        <input type="range" name="memberMax" min="1" max="8" value="8">
+                        <div class="range-values">
+                            <span>1</span> - <span>8</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3>Locations</h3>
+                    <div class="locations-filter">
+                        {{range .AvailableLocations}}
+                        <div class="country-section">
+                            <div class="country-header" data-country="{{.Country}}">
+                                <span>{{.Country}}</span>
+                                <svg class="arrow-icon" viewBox="0 0 24 24">
+                                    <path d="M7 10l5 5 5-5z"/>
+                                </svg>
+                            </div>
+                            <div class="cities-container">
+                                {{range .Cities}}
+                                <label class="location-checkbox">
+                                    <input type="checkbox" name="locations" value="{{.}}">
+                                    <span>{{.}}</span>
+                                </label>
+                                {{end}}
+                            </div>
+                        </div>
+                        {{end}}
+                    </div>
+                </div>
+
+                <div class="filter-actions">
+                    <button type="reset" class="reset-button">Reset All</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Main content on the right -->
+        <div class="main-content">
+            <div class="artist-grid">
+                {{range .Artists}}
+                <a href="/artist/{{.ID}}" class="artist-card">
+                    <img src="{{.Image}}" alt="{{.Name}}" loading="lazy">
+                    <div class="card-content">
+                        <h2>{{.Name}}</h2>
+                        <p class="creation-date">Since {{.CreationDate}}</p>
+                        <p class="first-album">First Album: {{.FirstAlbum}}</p>
+                    </div>
+                </a>
+                {{end}}
             </div>
-        </a>
-        {{end}}
-    </div>
-    <div class="no-results" style="display: none; text-align: center; padding: 2rem;">
-        <p>No artists found matching your filters.</p>
-    </div>
+            <div class="no-results" style="display: none">
+                <p>No artists found matching your filters.</p>
+            </div>
+        </div>
+    </main>
 
     <script src="/static/js/filter.js"></script>
 </body>
