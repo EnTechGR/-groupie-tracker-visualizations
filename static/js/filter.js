@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const filterForm = document.querySelector('.filter-content');
     const noResults = document.querySelector('.no-results');
     let debounceTimer;
-    let hasUserInteracted = false;  // Add this flag
+    let hasUserInteracted = false;
 
     const updateResults = () => {
         const formData = new FormData(filterForm);
@@ -45,49 +45,67 @@ document.addEventListener('DOMContentLoaded', () => {
             .catch(error => {
                 console.error('Error:', error);
                 artistGrid.style.opacity = '1';
-                // Clear grid and show error in case of failure
                 artistGrid.innerHTML = '';
                 artistGrid.style.display = 'none';
                 noResults.style.display = 'block';
             });
     };
-    
-    // Handle range inputs
+
+    // Handle range inputs with dual slider functionality
     const rangeSections = document.querySelectorAll('.range-filter');
     rangeSections.forEach(section => {
-        const [minInput, maxInput] = section.querySelectorAll('input[type="range"]');
+        const minInput = section.querySelector('.range-min');
+        const maxInput = section.querySelector('.range-max');
         const [minSpan, maxSpan] = section.querySelectorAll('.range-values span');
+        const track = section.querySelector('.slider-track');
+
+        const updateTrack = () => {
+            const min = parseInt(minInput.value);
+            const max = parseInt(maxInput.value);
+            const percent1 = ((min - minInput.min) / (minInput.max - minInput.min)) * 100;
+            const percent2 = ((max - minInput.min) / (minInput.max - minInput.min)) * 100;
+            
+            track.style.background = `linear-gradient(to right, 
+                var(--primary-color) ${percent1}%, 
+                var(--accent-color) ${percent1}%, 
+                var(--accent-color) ${percent2}%, 
+                var(--primary-color) ${percent2}%)`;
+        };
 
         const updateRangeValues = () => {
-            const minVal = parseInt(minInput.value, 10);
-            const maxVal = parseInt(maxInput.value, 10);
+            let minVal = parseInt(minInput.value);
+            let maxVal = parseInt(maxInput.value);
 
             if (minVal > maxVal) {
-                minInput.value = maxVal;
-            }
-            if (maxVal < minVal) {
-                maxInput.value = minVal;
+                if (minInput === document.activeElement) {
+                    maxVal = minVal;
+                    maxInput.value = maxVal;
+                } else {
+                    minVal = maxVal;
+                    minInput.value = minVal;
+                }
             }
 
-            minSpan.textContent = minInput.value;
-            maxSpan.textContent = maxInput.value;
+            minSpan.textContent = minVal;
+            maxSpan.textContent = maxVal;
+            updateTrack();
         };
 
         minInput.addEventListener('input', () => {
-            hasUserInteracted = true;  // Set flag when user interacts
+            hasUserInteracted = true;
             updateRangeValues();
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(updateResults, 300);
         });
 
         maxInput.addEventListener('input', () => {
-            hasUserInteracted = true;  // Set flag when user interacts
+            hasUserInteracted = true;
             updateRangeValues();
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(updateResults, 300);
         });
 
-        // Just update the display values initially, don't trigger filter
+        // Initialize track and values
         updateRangeValues();
     });
 
@@ -95,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const locationCheckboxes = document.querySelectorAll('input[type="checkbox"]');
     locationCheckboxes.forEach(checkbox => {
         checkbox.addEventListener('change', () => {
-            hasUserInteracted = true;  // Set flag when user interacts
+            hasUserInteracted = true;
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(updateResults, 300);
         });
@@ -118,23 +136,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Handle filter toggle
-    const filterToggle = document.getElementById('filter-toggle');
-    const filterContent = document.querySelector('.filter-content');
-
-    filterToggle.addEventListener('change', () => {
-        filterContent.style.display = filterToggle.checked ? 'block' : 'none';
-    });
-
     // Handle form reset
     filterForm.addEventListener('reset', (e) => {
-        hasUserInteracted = true;  // Set flag when user resets
+        hasUserInteracted = true;
         setTimeout(() => {
             rangeSections.forEach(section => {
-                const [minInput, maxInput] = section.querySelectorAll('input[type="range"]');
+                const minInput = section.querySelector('.range-min');
+                const maxInput = section.querySelector('.range-max');
                 const [minSpan, maxSpan] = section.querySelectorAll('.range-values span');
+                const track = section.querySelector('.slider-track');
+                
                 minSpan.textContent = minInput.value;
                 maxSpan.textContent = maxInput.value;
+                updateTrack();
             });
             updateResults();
         }, 0);
@@ -143,10 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Handle form submit
     filterForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        hasUserInteracted = true;  // Set flag when user submits
+        hasUserInteracted = true;
         updateResults();
     });
-
-    // Initialize filter display
-    filterContent.style.display = filterToggle.checked ? 'block' : 'none';
 });

@@ -1,3 +1,4 @@
+/* Variables */
 :root {
     --primary-color: #1a1b1e;
     --secondary-color: #292b2f;
@@ -11,6 +12,7 @@
     --card-background: #1e2024;
 }
 
+/* Base Styles */
 * {
     margin: 0;
     padding: 0;
@@ -24,6 +26,7 @@ body {
     line-height: 1.6;
 }
 
+/* Header */
 header {
     background-color: var(--primary-color);
     color: var(--text-color);
@@ -53,14 +56,25 @@ header h1 {
     color: var(--text-color);
 }
 
-/* Artist grid (index page) */
-.artist-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+/* Layout */
+.content-wrapper {
+    display: flex;
     gap: 2rem;
     padding: 2rem;
-    max-width: 1400px;
+    max-width: 1600px;
     margin: 0 auto;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Artist Grid */
+.artist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
 }
 
 .artist-card {
@@ -82,7 +96,7 @@ header h1 {
 
 .artist-card img {
     width: 100%;
-    height: 280px;
+    height: 250px;
     object-fit: cover;
 }
 
@@ -102,7 +116,274 @@ header h1 {
     margin-bottom: 0.5rem;
 }
 
-/* Artist detail page */
+/* Filters Sidebar */
+.filters-sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    background: var(--card-background);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    padding: 1.5rem;
+    position: sticky;
+    top: 2rem;
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+}
+
+.filters-sidebar h2 {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Scrollbar Styles */
+.filters-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.filters-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.filters-sidebar::-webkit-scrollbar-thumb {
+    background-color: transparent;
+}
+
+.filters-sidebar:hover::-webkit-scrollbar-thumb {
+    background-color: var(--accent-color);
+    border-radius: 3px;
+}
+
+/* Filter Content */
+.filter-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.filter-section {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.filter-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.filter-section h3 {
+    color: var(--text-color);
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+/* Dual Range Slider */
+.range-slider {
+    position: relative;
+    width: 100%;
+    height: 5px;
+    margin: 30px 0;
+}
+
+.range-slider input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    position: absolute;
+    width: 100%;
+    height: 5px;
+    background: none;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.slider-track {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: var(--primary-color);
+    border-radius: 3px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--text-color);
+    cursor: pointer;
+    pointer-events: auto;
+    border: 2px solid var(--accent-color);
+    margin-top: -6px;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--text-color);
+    cursor: pointer;
+    pointer-events: auto;
+    border: 2px solid var(--accent-color);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+    background: var(--accent-color);
+}
+
+input[type="range"]:active::-moz-range-thumb {
+    background: var(--accent-color);
+}
+
+.range-min {
+    z-index: 2;
+}
+
+.range-max {
+    z-index: 2;
+}
+
+.range-values {
+    text-align: center;
+    margin-top: 10px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+input[type="range"]:focus {
+    outline: none;
+}
+
+input[type="range"]:focus::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px var(--background-color), 0 0 0 5px var(--accent-color);
+}
+
+input[type="range"]:focus::-moz-range-thumb {
+    box-shadow: 0 0 0 3px var(--background-color), 0 0 0 5px var(--accent-color);
+}
+
+/* Locations Filter */
+.locations-filter {
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--primary-color);
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-color) transparent;
+}
+
+.locations-filter::-webkit-scrollbar {
+    width: 6px;
+}
+
+.locations-filter::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.locations-filter::-webkit-scrollbar-thumb {
+    background-color: var(--accent-color);
+    border-radius: 3px;
+}
+
+.country-section {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.country-section:last-child {
+    border-bottom: none;
+}
+
+.country-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem;
+    cursor: pointer;
+    background: var(--card-background);
+    transition: background-color 0.2s ease;
+}
+
+.country-header:hover {
+    background: var(--hover-color);
+}
+
+.arrow-icon {
+    width: 16px;
+    height: 16px;
+    fill: var(--text-muted);
+    transition: transform 0.2s ease;
+}
+
+.country-header.active .arrow-icon {
+    transform: rotate(180deg);
+}
+
+.cities-container {
+    display: none;
+    padding: 0.5rem;
+    background: var(--primary-color);
+}
+
+.cities-container.active {
+    display: block;
+}
+
+.location-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.location-checkbox:hover {
+    background: var(--hover-color);
+}
+
+.location-checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent-color);
+}
+
+.location-checkbox span {
+    font-size: 0.9rem;
+}
+
+/* Filter Actions */
+.filter-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.reset-button {
+    width: 100%;
+    padding: 0.8rem;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    background: var(--primary-color);
+    color: var(--text-muted);
+}
+
+.reset-button:hover {
+    background: var(--hover-color);
+    color: var(--text-color);
+}
+
+/* Artist Detail Page */
 .artist-detail {
     max-width: 1200px;
     margin: 2rem auto;
@@ -163,6 +444,7 @@ header h1 {
     border-radius: 4px;
 }
 
+/* Concert Section */
 .concert-section {
     background: var(--card-background);
     padding: 2rem;
@@ -208,7 +490,7 @@ header h1 {
     border-bottom: 1px solid var(--border-color);
 }
 
-/* Error page */
+/* Error Page */
 .error-container {
     text-align: center;
     padding: 3rem 2rem;
@@ -240,244 +522,7 @@ header h1 {
     background-color: var(--hover-color);
 }
 
-/* Filters styling */
-/* New layout styles */
-.content-wrapper {
-    display: flex;
-    gap: 2rem;
-    padding: 2rem;
-    max-width: 1600px;
-    margin: 0 auto;
-}
-
-.filters-sidebar {
-    width: 280px;
-    flex-shrink: 0;
-    background: var(--card-background);
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-    padding: 1.5rem;
-    height: fit-content;
-    position: sticky;
-    top: 2rem;
-}
-
-.filters-sidebar h2 {
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--border-color);
-}
-
-.main-content {
-    flex: 1;
-    min-width: 0;
-}
-
-.filter-content {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-}
-
-/* Artist grid */
-.artist-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 1.5rem;
-}
-
-.artist-card {
-    background: var(--card-background);
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
-    transition: all 0.3s ease;
-    border: 1px solid var(--border-color);
-    text-decoration: none;
-    color: inherit;
-}
-
-.artist-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
-    border-color: var(--accent-color);
-}
-
-.artist-card img {
-    width: 100%;
-    height: 250px;
-    object-fit: cover;
-}
-
-.card-content {
-    padding: 1.5rem;
-}
-
-.card-content h2 {
-    color: var(--text-color);
-    margin-bottom: 1rem;
-    font-size: 1.3rem;
-}
-
-.creation-date, .first-album {
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    margin-bottom: 0.5rem;
-}
-
-
-.filters-sidebar {
-    width: 280px;
-    flex-shrink: 0;
-    background: var(--card-background);
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-    padding: 1.5rem;
-    position: sticky;
-    top: 2rem;
-    max-height: calc(100vh - 4rem);
-    overflow-y: auto;
-}
-
-/* Webkit browsers (Chrome, Safari, etc.) */
-.filters-sidebar::-webkit-scrollbar {
-    width: 6px;
-}
-
-.filters-sidebar::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.filters-sidebar::-webkit-scrollbar-thumb {
-    background-color: transparent;
-}
-
-.filters-sidebar:hover::-webkit-scrollbar-thumb {
-    background-color: var(--accent-color);
-    border-radius: 3px;
-}
-
-.filter-section {
-    margin-bottom: 1.5rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--border-color);
-}
-
-.filter-section:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
-}
-
-.filter-section h3 {
-    color: var(--text-color);
-    margin-bottom: 1rem;
-    font-size: 1rem;
-    font-weight: 500;
-}
-
-.filter-actions {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    margin-top: 1.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border-color);
-}
-
-.reset-button {
-    width: 100%;
-    padding: 0.8rem;
-    border-radius: 4px;
-    border: none;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: all 0.3s ease;
-    background: var(--primary-color);
-    color: var(--text-muted);
-}
-
-.reset-button:hover {
-    background: var(--hover-color);
-    color: var(--text-color);
-}
-
-/* Locations styles */
-.locations-filter {
-    max-height: 300px;
-    overflow-y: auto;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background: var(--primary-color);
-}
-
-.country-section {
-    border-bottom: 1px solid var(--border-color);
-}
-
-.country-section:last-child {
-    border-bottom: none;
-}
-
-.country-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.8rem;
-    cursor: pointer;
-    background: var(--card-background);
-    transition: background-color 0.2s ease;
-}
-
-.country-header:hover {
-    background: var(--hover-color);
-}
-
-.arrow-icon {
-    width: 16px;
-    height: 16px;
-    fill: var(--text-muted);
-    transition: transform 0.2s ease;
-}
-
-.country-header.active .arrow-icon {
-    transform: rotate(180deg);
-}
-
-.cities-container {
-    display: none;
-    padding: 0.5rem;
-    background: var(--primary-color);
-}
-
-.cities-container.active {
-    display: block;
-}
-
-.location-checkbox {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.6rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.location-checkbox:hover {
-    background: var(--hover-color);
-}
-
-.location-checkbox input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    accent-color: var(--accent-color);
-}
-
-.location-checkbox span {
-    font-size: 0.9rem;
-}
-
-/* No results message */
+/* No Results Message */
 .no-results {
     text-align: center;
     padding: 3rem;
@@ -490,80 +535,7 @@ header h1 {
     color: var(--text-muted);
 }
 
-/* Locations styles */
-.locations-filter {
-    max-height: 300px;
-    overflow-y: auto;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background: var(--primary-color);
-}
-
-.country-section {
-    border-bottom: 1px solid var(--border-color);
-}
-
-.country-section:last-child {
-    border-bottom: none;
-}
-
-.country-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.8rem;
-    cursor: pointer;
-    background: var(--card-background);
-    transition: background-color 0.2s ease;
-}
-
-.country-header:hover {
-    background: var(--hover-color);
-}
-
-.arrow-icon {
-    width: 16px;
-    height: 16px;
-    fill: var(--text-muted);
-    transition: transform 0.2s ease;
-}
-
-.country-header.active .arrow-icon {
-    transform: rotate(180deg);
-}
-
-.cities-container {
-    display: none;
-    padding: 0.5rem;
-    background: var(--primary-color);
-}
-
-.cities-container.active {
-    display: block;
-}
-
-.location-checkbox {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.6rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.location-checkbox:hover {
-    background: var(--hover-color);
-}
-
-.location-checkbox input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    accent-color: var(--accent-color);
-}
-
-.location-checkbox span {
-    font-size: 0.9rem;
-}
+/* Media Queries */
 @media (max-width: 768px) {
     .content-wrapper {
         flex-direction: column;
@@ -573,6 +545,8 @@ header h1 {
     .filters-sidebar {
         width: 100%;
         position: static;
+        max-height: none;
+        overflow: visible;
     }
 
     .artist-grid {
@@ -599,5 +573,9 @@ header h1 {
 
     .artist-detail {
         padding: 1rem;
+    }
+
+    .concert-grid {
+        grid-template-columns: 1fr;
     }
 }
