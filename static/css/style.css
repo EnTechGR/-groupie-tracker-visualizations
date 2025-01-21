@@ -58,18 +58,13 @@ header h1 {
 
 /* Layout */
 .content-wrapper {
-    display: flex;
-    gap: 2rem;
-    padding: 2rem;
-    max-width: 1600px;
-    margin: 0 auto;
+    display: block;/* Changed from flex */
 }
 
 .main-content {
-    flex: 1;
-    min-width: 0;
+    width: 100%;
+    padding-left: 80px;
 }
-
 /* Artist Grid */
 .artist-grid {
     display: grid;
@@ -119,21 +114,44 @@ header h1 {
 /* Filters Sidebar */
 .filters-sidebar {
     width: 280px;
-    flex-shrink: 0;
     background: var(--card-background);
     border-radius: 8px;
     border: 1px solid var(--border-color);
     padding: 1.5rem;
-    position: sticky;
-    top: 2rem;
-    max-height: calc(100vh - 4rem);
-    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: -300px;
+    height: 100vh;
+    transition: left 0.3s ease;
+    z-index: 999;
+    padding-top: 60px;
+    display: flex;
+    flex-direction: column;
+}
+
+.filters-sidebar.active {
+    left: 0;
 }
 
 .filters-sidebar h2 {
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid var(--border-color);
+}
+
+.filters-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 998;
+}
+
+.filters-overlay.active {
+    display: block;
 }
 
 /* Scrollbar Styles */
@@ -156,9 +174,76 @@ header h1 {
 
 /* Filter Content */
 .filter-content {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 10px; /* Space for scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-color) transparent;
+}
+
+/* Scrollbar styles for filter content */
+.filter-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.filter-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.filter-content::-webkit-scrollbar-thumb {
+    background-color: var(--accent-color);
+    border-radius: 3px;
+}
+
+.filter-toggle-btn {
+    position: fixed;
+    left: 20px;
+    top: 80px;  /* Changed from 100px to 80px */
+    z-index: 1000;
+    background: var(--card-background);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    padding: 0.8rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
     display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+    align-items: center;
+    gap: 8px;
+    position: relative;  /* for tooltip positioning */
+}
+
+.filter-toggle-btn:hover {
+    background: var(--hover-color);
+    color: var(--text-color);
+    transform: scale(1.05);
+    box-shadow: var(--shadow);
+}
+
+.filter-toggle-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.filter-toggle-btn .tooltip {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 10px;
+    background: var(--card-background);
+    padding: 0.5rem 0.8rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.filter-toggle-btn:hover .tooltip {
+    opacity: 1;
+    visibility: visible;
 }
 
 .filter-section {
@@ -544,9 +629,46 @@ input[type="range"]:focus::-moz-range-thumb {
 
     .filters-sidebar {
         width: 100%;
-        position: static;
-        max-height: none;
-        overflow: visible;
+        left: -100%;
+    }
+
+    .filters-sidebar.active {
+        transform: translateX(100%);
+    }     
+
+    .range-slider {
+        max-width: 100%;
+        margin: 20px 0;
+    }
+
+    .filter-section {
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+    }
+
+    .locations-filter {
+        max-height: 300px;  /* Slightly smaller on mobile */
+    }
+
+    .cities-container.active {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 0.3rem;
+        padding: 0.5rem;
+    }
+
+    .location-checkbox {
+        padding: 0.5rem;
+    }
+
+    /* Range values display adjustment */
+    .range-values {
+        margin-top: 5px;
+    }
+
+    /* Filter actions adjustment */
+    .filter-actions {
+        margin-top: 1rem;
+        padding-top: 1rem;
     }
 
     .artist-grid {
@@ -577,5 +699,15 @@ input[type="range"]:focus::-moz-range-thumb {
 
     .concert-grid {
         grid-template-columns: 1fr;
+    }
+
+    .main-content {
+        padding-left: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .cities-container.active {
+        grid-template-columns: 1fr; 
     }
 }

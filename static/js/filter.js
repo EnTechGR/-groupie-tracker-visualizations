@@ -1,4 +1,24 @@
 document.addEventListener('DOMContentLoaded', () => {
+
+    const filterToggleBtn = document.querySelector('.filter-toggle-btn');
+    const filtersSidebar = document.querySelector('.filters-sidebar');
+    
+    // Create and append overlay
+    const overlay = document.createElement('div');
+    overlay.className = 'filters-overlay';
+    document.body.appendChild(overlay);
+
+    filterToggleBtn.addEventListener('click', () => {
+        filtersSidebar.classList.toggle('active');
+        overlay.classList.toggle('active');
+    });
+
+    // Close filters when clicking overlay
+    overlay.addEventListener('click', () => {
+        filtersSidebar.classList.remove('active');
+        overlay.classList.remove('active');
+    });
+
     const artistGrid = document.querySelector('.artist-grid');
     const filterForm = document.querySelector('.filter-content');
     const noResults = document.querySelector('.no-results');

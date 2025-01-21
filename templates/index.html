@@ -11,9 +11,17 @@
         <h1>Groupie Tracker</h1>
     </header>
 
-    <main class="content-wrapper">
-        <!-- Filters on the left -->
-        <div class="filters-sidebar">
+    <!-- Filter Toggle Button -->
+    <button class="filter-toggle-btn">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+    </svg>
+    <span class="tooltip">Toggle Filters </span>
+    </button>
+
+    <div class="content-wrapper">
+        <!-- Filters sidebar - initially hidden -->
+        <div class="filters-sidebar filters-hidden">
             <h2>Filters</h2>
             <form class="filter-content">
                 <div class="filter-section">
@@ -88,7 +96,7 @@
             </form>
         </div>
 
-        <!-- Main content on the right -->
+        <!-- Main content -->
         <div class="main-content">
             <div class="artist-grid">
                 {{range .Artists}}
@@ -106,7 +114,7 @@
                 <p>No artists found matching your filters.</p>
             </div>
         </div>
-    </main>
+    </div>
 
     <script src="/static/js/filter.js"></script>
 </body>
