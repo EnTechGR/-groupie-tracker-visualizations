@@ -28,11 +28,19 @@ body {
 
 /* Header */
 header {
-    background-color: var(--primary-color);
+    {{/* background-color: var(--primary-color); */}}
     color: var(--text-color);
     padding: 2rem;
     position: relative;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 40px solid var(--background-color);
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+    justify-content: center;
 }
 
 header h1 {
@@ -63,7 +71,7 @@ header h1 {
 
 .main-content {
     width: 100%;
-    padding-left: 80px;
+    {{/* padding-left: 80px; */}}
 }
 /* Artist Grid */
 .artist-grid {
@@ -196,10 +204,6 @@ header h1 {
 }
 
 .filter-toggle-btn {
-    position: fixed;
-    left: 20px;
-    top: 80px;  /* Changed from 100px to 80px */
-    z-index: 1000;
     background: var(--card-background);
     color: var(--text-muted);
     border: 1px solid var(--border-color);
@@ -211,6 +215,7 @@ header h1 {
     align-items: center;
     gap: 8px;
     position: relative;  /* for tooltip positioning */
+    height: fit-content;
 }
 
 .filter-toggle-btn:hover {
@@ -227,7 +232,7 @@ header h1 {
 
 .filter-toggle-btn .tooltip {
     position: absolute;
-    left: 100%;
+    right: 100%;
     top: 50%;
     transform: translateY(-50%);
     margin-left: 10px;
@@ -605,6 +610,115 @@ input[type="range"]:focus::-moz-range-thumb {
 
 .button:hover {
     background-color: var(--hover-color);
+}
+
+
+/* Search styles */
+.search-container {
+    max-width: 800px;
+    {{/* margin: 2rem auto;
+    padding: 0 2rem; */}}
+}
+
+.search-box {
+    position: relative;
+    width: 350px;
+}
+
+#searchInput {
+    width: 100%;
+    padding: 1rem;
+    background-color: var(--primary-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-color);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+#searchInput:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: var(--shadow);
+}
+
+.suggestions-container {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--primary-color);
+    border: 1px solid var(--border-color);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+    box-shadow: var(--shadow);
+}
+
+.suggestion-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    text-decoration: none;
+    color: inherit;
+    border-bottom: 1px solid #ddd;
+}
+
+.suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.suggestion-item:hover {
+    background-color: #c56565;
+    cursor: pointer;
+}
+
+.suggestion-type {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-left: 0.5rem;
+}
+
+/* Add search box to index page */
+.index-search {
+    margin-bottom: 2rem;
+}
+
+.result-section {
+    margin: 2rem auto;
+    max-width: 1400px;
+    padding: 0 2rem;
+}
+
+.result-section h2 {
+    color: var(--text-color);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent-color);
+}
+
+.highlight-text {
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.no-results {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+}
+
+.search-results {
+    margin-top: 2rem;
+}
+
+.artist-card:hover {
+    transform: scale(1.02);
+    transition: transform 0.2s ease;
 }
 
 /* No Results Message */
