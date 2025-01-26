@@ -734,6 +734,11 @@ input[type="range"]:focus::-moz-range-thumb {
     color: var(--text-muted);
 }
 
+.content-wrapper.with-sidebar {
+    margin-left: 300px; /* Width of the sidebar */
+    transition: margin-left 0.3s ease;
+}
+
 /* Media Queries */
 @media (max-width: 768px) {
     .content-wrapper {
@@ -742,12 +747,20 @@ input[type="range"]:focus::-moz-range-thumb {
     }
 
     .filters-sidebar {
-        width: 100%;
-        left: -100%;
+        width: 300px; /* Sidebar width */
+        background: var(--card-background);
+        border: 1px solid var(--border-color);
+        padding: 1.5rem;
+        position: fixed; /* Fixed to the left */
+        top: 0;
+        left: -300px; /* Initially hidden */
+        height: 100vh;
+        transition: left 0.3s ease;
+        z-index: 999;
     }
 
     .filters-sidebar.active {
-        transform: translateX(100%);
+        left: 0; /* Fully visible */
     }     
 
     .range-slider {
