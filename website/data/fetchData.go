@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"groupie-tracker/models"
-	"groupie-tracker/utils"
 	"io"
 	"net/http"
 	"os"
@@ -99,17 +98,16 @@ func fetchRelatedDataAsync(artist *models.Artist) error {
 		// Ensure WaitGroup is decremented when goroutine completes
 		defer wg.Done()
 		// Fetch and parse locations data
-		if err := fetchAndUnmarshal[*models.LocationsData](artist.Locations, &artist.LocationsData); err != nil {
+		if err := fetchAndUnmarshal(artist.Locations, &artist.LocationsData); err != nil {
 			errChan <- fmt.Errorf("locations error: %v", err)
 		}
-
 	}()
 
 	// Launch goroutine for fetching concert dates data
 	go func() {
 		defer wg.Done()
 		// Fetch and parse concert dates data
-		if err := fetchAndUnmarshal[*models.DatesData](artist.ConcertDates, &artist.ConcertDatesData); err != nil {
+		if err := fetchAndUnmarshal(artist.ConcertDates, &artist.ConcertDatesData); err != nil {
 			errChan <- fmt.Errorf("dates error: %v", err)
 		}
 	}()
@@ -118,7 +116,7 @@ func fetchRelatedDataAsync(artist *models.Artist) error {
 	go func() {
 		defer wg.Done()
 		// Fetch and parse relations data
-		if err := fetchAndUnmarshal[*models.RelationsData](artist.Relations, &artist.RelationsData); err != nil {
+		if err := fetchAndUnmarshal(artist.Relations, &artist.RelationsData); err != nil {
 			errChan <- fmt.Errorf("relations error: %v", err)
 		}
 	}()
@@ -143,7 +141,7 @@ func fetchRelatedDataAsync(artist *models.Artist) error {
 // fetchAndUnmarshal performs an HTTP GET request and unmarshals the JSON response.
 // This is a utility function used by fetchRelatedDataAsync to handle the common
 // pattern of fetching JSON data and parsing it into a struct.
-func fetchAndUnmarshal[T *models.DatesData | *models.LocationsData | *models.RelationsData](url string, target T) error {
+func fetchAndUnmarshal(url string, target interface{}) error {
 	// Perform HTTP GET request
 	resp, err := http.Get(url)
 	if err != nil {
@@ -162,17 +160,5 @@ func fetchAndUnmarshal[T *models.DatesData | *models.LocationsData | *models.Rel
 
 	// Parse JSON into the target struct
 	// Return any error that occurs during unmarshaling
-	if err = json.Unmarshal(body, target); err != nil {
-		return err
-	}
-
-	// Apply specific formatting based on type
-	switch v := any(target).(type) {
-	case *models.LocationsData:
-		utils.FormatLocations(v)
-	case *models.RelationsData:
-		utils.FormatRelations(v)
-	}
-
-	return nil
+	return json.Unmarshal(body, target)
 }

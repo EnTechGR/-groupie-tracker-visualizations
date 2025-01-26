@@ -1,19 +1,19 @@
 package handlers
 
 import (
-	"groupie-tracker/data"   // Import the package for fetching artist data
+	"groupie-tracker/data" // Import the package for fetching artist data
 	"groupie-tracker/models" // Import the models package which contains the Artist struct
-	"log"                    // Package for logging errors or messages
-	"net/http"               // Package for handling HTTP requests and responses
-	"strconv"                // Package for converting strings to integers
-	"strings"                // Package for string manipulation
+	"log" // Package for logging errors or messages
+	"net/http" // Package for handling HTTP requests and responses
+	"strconv" // Package for converting strings to integers
+	"strings" // Package for string manipulation
 )
 
 // HandleArtist is an HTTP handler function that processes requests for artist details
 func HandleArtist(w http.ResponseWriter, r *http.Request) {
 	// Extract the artist ID from the URL path by trimming the "/artist/" prefix
 	id := strings.TrimPrefix(r.URL.Path, "/artist/")
-
+	
 	// If the ID is empty, return a 400 Bad Request response with an error message
 	if id == "" {
 		RenderErrorTemplate(w, http.StatusBadRequest, "Invalid artist ID")

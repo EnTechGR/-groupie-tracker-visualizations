@@ -6,7 +6,10 @@ import (
 
 // RenderErrorTemplate renders the "errors.html" template with a given status code and error message
 func RenderErrorTemplate(w http.ResponseWriter, statusCode int, message string) {
-	// Define the data structure to pass to the template.
+	// Set the status code of the response
+	w.WriteHeader(statusCode)
+
+	// Define the data structure to pass to the template
 	data := struct {
 		StatusCode int
 		Message    string
