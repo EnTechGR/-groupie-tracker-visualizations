@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"groupie-tracker/handlers"
 	"log"
 	"net/http"
@@ -35,5 +36,8 @@ func main() {
 
 	// Start the HTTP server on port 8080 and log any fatal errors.
 	// It's good practice to use log.Fatal to ensure errors are logged if the server fails to start.
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	fmt.Println("Server started on port 8080")
+	if err := http.ListenAndServe(":8080", nil); err != nil {
+		log.Fatal(err)
+	}
 }
