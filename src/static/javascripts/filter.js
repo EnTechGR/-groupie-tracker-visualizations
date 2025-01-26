@@ -1,50 +1,55 @@
 document.addEventListener('DOMContentLoaded', () => {
 
+    // Selecting the filter toggle button, sidebar, and content wrapper
     const filterToggleBtn = document.querySelector('.filter-toggle-btn');
     const sidebar = document.querySelector('.filters-sidebar');
     const contentWrapper = document.querySelector('.content-wrapper');
     
-    // Create and append overlay
+    // Create and append an overlay element that will be used for closing the sidebar
     const overlay = document.createElement('div');
     overlay.className = 'filters-overlay';
     document.body.appendChild(overlay);
 
+    // Add event listener to toggle the filter sidebar visibility when the button is clicked
     filterToggleBtn.addEventListener('click', () => {
-        sidebar.classList.toggle('active');
-        contentWrapper.classList.toggle('with-sidebar');
+        sidebar.classList.toggle('active'); // Toggle the active class on the sidebar
+        contentWrapper.classList.toggle('with-sidebar'); // Adjust content wrapper when sidebar is visible
     });
 
-    // Close filters when clicking overlay
+    // Close filters sidebar when clicking on the overlay
     overlay.addEventListener('click', () => {
-        filtersSidebar.classList.remove('active');
+        sidebar.classList.remove('active');
         overlay.classList.remove('active');
     });
 
+    // Select elements related to the artist grid and filter form
     const artistGrid = document.querySelector('.artist-grid');
     const filterForm = document.querySelector('.filter-content');
     const noResults = document.querySelector('.no-results');
     let debounceTimer;
     let hasUserInteracted = false;
 
+    // Function to update the displayed results based on the filter form data
     const updateResults = () => {
         const formData = new FormData(filterForm);
         const queryString = new URLSearchParams(formData).toString();
     
-        // Show loading state
+        // Show loading state (reduce opacity of the artist grid)
         artistGrid.style.opacity = '0.5';
     
+        // Fetch the filtered artist data from the server
         fetch(`/filter?${queryString}`)
             .then(response => response.json())
             .then(artists => {
-                // Clear existing content first
+                // Clear the existing artist grid content
                 artistGrid.innerHTML = '';
                 
                 if (artists.length === 0) {
-                    // No artists found
+                    // If no artists were found, display "No results" message
                     artistGrid.style.display = 'none';
                     noResults.style.display = 'block';
                 } else {
-                    // Artists found
+                    // If artists are found, create and display artist cards
                     const html = artists.map(artist => `
                         <a href="/artist/${artist.id}" class="artist-card">
                             <img src="${artist.image}" alt="${artist.name}" loading="lazy">
@@ -56,15 +61,18 @@ document.addEventListener('DOMContentLoaded', () => {
                         </a>
                     `).join('');
                     
+                    // Update grid and hide "No results" message
                     artistGrid.style.display = 'grid';
                     noResults.style.display = 'none';
                     artistGrid.innerHTML = html;
                 }
                 
+                // Reset grid opacity after results are updated
                 artistGrid.style.opacity = '1';
             })
             .catch(error => {
                 console.error('Error:', error);
+                // Handle errors by resetting the UI to the "No results" state
                 artistGrid.style.opacity = '1';
                 artistGrid.innerHTML = '';
                 artistGrid.style.display = 'none';
@@ -80,12 +88,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const [minSpan, maxSpan] = section.querySelectorAll('.range-values span');
         const track = section.querySelector('.slider-track');
 
+        // Function to update the visual track between the two range values
         const updateTrack = () => {
             const min = parseInt(minInput.value);
             const max = parseInt(maxInput.value);
             const percent1 = ((min - minInput.min) / (minInput.max - minInput.min)) * 100;
             const percent2 = ((max - minInput.min) / (minInput.max - minInput.min)) * 100;
             
+            // Set the background style of the track based on the range values
             track.style.background = `linear-gradient(to right, 
                 var(--primary-color) ${percent1}%, 
                 var(--accent-color) ${percent1}%, 
@@ -93,10 +103,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 var(--primary-color) ${percent2}%)`;
         };
 
+        // Function to update the range values and the associated track when user interacts with input
         const updateRangeValues = () => {
             let minVal = parseInt(minInput.value);
             let maxVal = parseInt(maxInput.value);
 
+            // Swap values if the min value is greater than the max value
             if (minVal > maxVal) {
                 if (minInput === document.activeElement) {
                     maxVal = minVal;
@@ -112,6 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updateTrack();
         };
 
+        // Add event listeners to update range values and results on input changes
         minInput.addEventListener('input', () => {
             hasUserInteracted = true;
             updateRangeValues();
@@ -126,11 +139,11 @@ document.addEventListener('DOMContentLoaded', () => {
             debounceTimer = setTimeout(updateResults, 300);
         });
 
-        // Initialize track and values
+        // Initialize track and values on page load
         updateRangeValues();
     });
 
-    // Handle location checkboxes
+    // Handle location checkboxes and update results on change
     const locationCheckboxes = document.querySelectorAll('input[type="checkbox"]');
     locationCheckboxes.forEach(checkbox => {
         checkbox.addEventListener('change', () => {
@@ -140,14 +153,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Handle country dropdowns
+    // Handle country dropdown interactions (toggle cities visibility)
     const countryHeaders = document.querySelectorAll('.country-header');
     countryHeaders.forEach(header => {
         header.addEventListener('click', () => {
+            // Toggle the visibility of cities under each country
             header.classList.toggle('active');
             const citiesContainer = header.nextElementSibling;
             citiesContainer.classList.toggle('active');
             
+            // Close other countries if they're open
             countryHeaders.forEach(otherHeader => {
                 if (otherHeader !== header && otherHeader.classList.contains('active')) {
                     otherHeader.classList.remove('active');
@@ -157,7 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Handle form reset
+    // Handle form reset (reset range values and update results)
     filterForm.addEventListener('reset', (e) => {
         hasUserInteracted = true;
         setTimeout(() => {
@@ -175,10 +190,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 0);
     });
 
-    // Handle form submit
+    // Handle form submit (prevent default and trigger results update)
     filterForm.addEventListener('submit', (e) => {
-        e.preventDefault();
+        e.preventDefault(); // Prevent form from submitting the traditional way
         hasUserInteracted = true;
-        updateResults();
+        updateResults(); // Trigger results update on form submission
     });
 });

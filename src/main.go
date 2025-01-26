@@ -23,6 +23,8 @@ func main() {
 
 	// Home route handler - serves the main page of the application.
 	http.HandleFunc("/", handlers.HomeHandler)
+
+	// Filter route handler - serves filter requests from users.
 	http.HandleFunc("/filter", handlers.FilterArtistsHandler)
 
 	// Artist route handler - serves details of a specific artist based on the provided ID.

@@ -10,7 +10,7 @@ CONTAINER_NAME="groupie-website-container"
 PORT_MAPPING="8080:8080"
 
 # Set the path to the app directory
-APP_DIR="./website"
+APP_DIR="./src"
 
 # Color codes for output
 GREEN='\033[0;32m'
