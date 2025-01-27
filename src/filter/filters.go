@@ -30,16 +30,6 @@ func InRange(value, min, max int) bool {
 	return value >= min && value <= max
 }
 
-// ContainsInt checks if a given value exists in the provided slice of integers
-func ContainsInt(arr []int, val int) bool {
-	for _, a := range arr {
-		if a == val {
-			return true
-		}
-	}
-	return false
-}
-
 // ContainsLocation checks if a location (city) is contained in the list of filters (case-insensitive)
 func ContainsLocation(filters []string, location string) bool {
 	// Convert location to lowercase for case-insensitive comparison
@@ -68,21 +58,6 @@ func GetIntParam(r *http.Request, param string, defaultVal int) int {
 	}
 
 	return intVal
-}
-
-// GetIntArrayParam retrieves an array of integer parameters from the HTTP request
-func GetIntArrayParam(r *http.Request, param string) []int {
-	// Get all values associated with the parameter in the request
-	values := r.Form[param]
-
-	var result []int
-	for _, v := range values {
-		// Try to convert each value to an integer and append it to the result
-		if intVal, err := strconv.Atoi(v); err == nil {
-			result = append(result, intVal)
-		}
-	}
-	return result
 }
 
 // InAlbumRange checks if the album's year is within the specified range (inclusive)

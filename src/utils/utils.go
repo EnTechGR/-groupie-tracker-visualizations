@@ -36,9 +36,9 @@ func FormatLocation(loc string) string {
 	for i, word := range words {
 		switch strings.ToLower(word) {
 		case "usa":
-			words[i] = "USA"
+			words[i] = strings.ToUpper(words[i])
 		case "uk":
-			words[i] = "UK"
+			words[i] = strings.ToUpper(words[i])
 		default:
 			words[i] = strings.ToTitle(word[:1]) + strings.ToLower(word[1:])
 		}

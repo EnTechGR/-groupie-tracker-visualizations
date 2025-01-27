@@ -10,16 +10,22 @@ document.addEventListener('DOMContentLoaded', () => {
     overlay.className = 'filters-overlay';
     document.body.appendChild(overlay);
 
-    // Add event listener to toggle the filter sidebar visibility when the button is clicked
-    filterToggleBtn.addEventListener('click', () => {
-        sidebar.classList.toggle('active'); // Toggle the active class on the sidebar
-        contentWrapper.classList.toggle('with-sidebar'); // Adjust content wrapper when sidebar is visible
+     // Add event listener to toggle the filter sidebar visibility
+     filterToggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        overlay.classList.toggle('active'); // Toggle overlay visibility
+        contentWrapper.classList.toggle('with-sidebar');
     });
 
-    // Close filters sidebar when clicking on the overlay
-    overlay.addEventListener('click', () => {
-        sidebar.classList.remove('active');
-        overlay.classList.remove('active');
+    // Close filters sidebar when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!sidebar.contains(e.target) && 
+            !filterToggleBtn.contains(e.target) && 
+            sidebar.classList.contains('active')) {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+            contentWrapper.classList.remove('with-sidebar');
+        }
     });
 
     // Select elements related to the artist grid and filter form
@@ -173,27 +179,45 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Handle form reset (reset range values and update results)
-    filterForm.addEventListener('reset', (e) => {
-        hasUserInteracted = true;
-        setTimeout(() => {
-            rangeSections.forEach(section => {
-                const minInput = section.querySelector('.range-min');
-                const maxInput = section.querySelector('.range-max');
-                const [minSpan, maxSpan] = section.querySelectorAll('.range-values span');
-                const track = section.querySelector('.slider-track');
-                
-                minSpan.textContent = minInput.value;
-                maxSpan.textContent = maxInput.value;
-                updateTrack();
-            });
-            updateResults();
-        }, 0);
+filterForm.addEventListener('reset', (e) => {
+    e.preventDefault(); // Prevent default reset behavior
+
+    // Reset all range inputs to their default values
+    rangeSections.forEach(section => {
+        const minInput = section.querySelector('.range-min');
+        const maxInput = section.querySelector('.range-max');
+        const [minSpan, maxSpan] = section.querySelectorAll('.range-values span');
+        const track = section.querySelector('.slider-track');
+        
+        // Reset to initial values
+        minInput.value = minInput.min;
+        maxInput.value = maxInput.max;
+        
+        // Update displays
+        minSpan.textContent = minInput.value;
+        maxSpan.textContent = maxInput.value;
+        
+        // Update track
+        const min = parseInt(minInput.value);
+        const max = parseInt(maxInput.value);
+        const percent1 = ((min - minInput.min) / (minInput.max - minInput.min)) * 100;
+        const percent2 = ((max - minInput.min) / (minInput.max - minInput.min)) * 100;
+        
+        track.style.background = `linear-gradient(to right, 
+            var(--primary-color) ${percent1}%, 
+            var(--accent-color) ${percent1}%, 
+            var(--accent-color) ${percent2}%, 
+            var(--primary-color) ${percent2}%)`;
     });
 
-    // Handle form submit (prevent default and trigger results update)
-    filterForm.addEventListener('submit', (e) => {
-        e.preventDefault(); // Prevent form from submitting the traditional way
-        hasUserInteracted = true;
-        updateResults(); // Trigger results update on form submission
+    // Reset all checkboxes
+    const checkboxes = filterForm.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = false;
+    });
+
+    // Trigger the filter update
+    hasUserInteracted = true;
+        updateResults();
     });
 });
