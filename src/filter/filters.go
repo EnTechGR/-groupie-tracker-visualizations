@@ -30,20 +30,6 @@ func InRange(value, min, max int) bool {
 	return value >= min && value <= max
 }
 
-// ContainsLocation checks if a location (city) is contained in the list of filters (case-insensitive)
-func ContainsLocation(filters []string, location string) bool {
-	// Convert location to lowercase for case-insensitive comparison
-	location = strings.ToLower(location)
-
-	// Check if any filter matches the location (partial match)
-	for _, filter := range filters {
-		if strings.Contains(location, strings.ToLower(filter)) {
-			return true
-		}
-	}
-	return false
-}
-
 // GetIntParam retrieves an integer parameter from the HTTP request, returning a default value if not found
 func GetIntParam(r *http.Request, param string, defaultVal int) int {
 	val := r.FormValue(param)

@@ -35,7 +35,6 @@ func main() {
 
 	// Suggest route handler - provides suggestions for user input (e.g., autocomplete).
 	http.HandleFunc("/suggest", handlers.SuggestHandler)
-	
 
 	// Start the HTTP server on port 8080 and log any fatal errors.
 	// It's good practice to use log.Fatal to ensure errors are logged if the server fails to start.
