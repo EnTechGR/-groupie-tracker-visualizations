@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"groupie-tracker/data"
 	"groupie-tracker/models"
 	"html"
 	"net/http"
@@ -65,15 +64,8 @@ func SearchHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Fetch the list of artists from the data source.
-	artists, err := data.FetchArtists()
-	if err != nil {
-		RenderErrorTemplate(w, http.StatusInternalServerError, "Unable to fetch artists")
-		return
-	}
-
 	// Perform a grouped search on the artist data.
-	results := searchArtistsGrouped(artists, query)
+	results := searchArtistsGrouped(Artists, query)
 
 	// Prepare the data structure for rendering the search results.
 	data := struct {
@@ -85,7 +77,7 @@ func SearchHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Render the search results using the "search.html" template.
-	err = Templates.ExecuteTemplate(w, "search.html", data)
+	err := Templates.ExecuteTemplate(w, "search.html", data)
 	if err != nil {
 		RenderErrorTemplate(w, http.StatusInternalServerError, "Error rendering template")
 		return

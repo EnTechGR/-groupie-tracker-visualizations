@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"encoding/json"
-	"groupie-tracker/data"
 	"groupie-tracker/filter"
 	"groupie-tracker/models"
 	"net/http"
@@ -23,13 +22,6 @@ func FilterArtistsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Fetch the list of artists from the data source
-	artists, err := data.FetchArtists()
-	if err != nil {
-		http.Error(w, "Unable to fetch artists", http.StatusInternalServerError)
-		return
-	}
-
 	// Create a Filters object and extract filter parameters from the request
 	filters := filter.Filters{
 		CreationDateMin: filter.GetIntParam(r, "CreationDateMin", 1960), // Default min year: 1960
@@ -42,7 +34,7 @@ func FilterArtistsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Filter the artists based on the specified filters
-	filteredArtists := FilterArtists(artists, filters)
+	filteredArtists := FilterArtists(Artists, filters)
 
 	// Set the response content type to JSON
 	w.Header().Set("Content-Type", "application/json")

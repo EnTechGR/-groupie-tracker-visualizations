@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"groupie-tracker/data" // Import the package to fetch data about artists
+	// Import the package to fetch data about artists
 	"groupie-tracker/filter"
 	"groupie-tracker/models" // Import the package defining models like Artist
 	"net/http"               // Package for handling HTTP requests and responses
@@ -22,27 +22,19 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Fetch the list of artists from the data package
-	artists, err := data.FetchArtists()
-	// If there is an error fetching the data, return a 500 Internal Server Error response
-	if err != nil {
-		RenderErrorTemplate(w, http.StatusInternalServerError, "unable to fetch artists")
-		return
-	}
-
-	availableLocations := filter.GetUniqueLocations(artists)
+	availableLocations := filter.GetUniqueLocations(Artists)
 	// Prepare the data to pass to the HTML template
 	// The data contains a slice of Artist objects
 	data := struct {
 		Artists            []models.Artist
 		AvailableLocations []filter.LocationsByCountry
 	}{
-		Artists:            artists, // Use all artists, not filtered
+		Artists:            Artists, // Use all artists, not filtered
 		AvailableLocations: availableLocations,
 	}
 
 	// Render the "index.html" template with the prepared data
-	err = Templates.ExecuteTemplate(w, "index.html", data)
+	err := Templates.ExecuteTemplate(w, "index.html", data)
 	// If there's an error rendering the template, return a 500 Internal Server Error response
 	if err != nil {
 		RenderErrorTemplate(w, http.StatusInternalServerError, "could not execute template")

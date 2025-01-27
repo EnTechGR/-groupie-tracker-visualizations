@@ -3,7 +3,6 @@ package handlers
 import (
 	"encoding/json"
 	"fmt"
-	"groupie-tracker/data"
 	"net/http"
 	"strings"
 )
@@ -17,15 +16,8 @@ func SuggestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Fetch artist data from the data source.
-	artists, err := data.FetchArtists()
-	if err != nil {
-		http.Error(w, "Unable to fetch data", http.StatusInternalServerError)
-		return
-	}
-
 	// Perform a grouped search based on the query.
-	results := searchArtistsGrouped(artists, query)
+	results := searchArtistsGrouped(Artists, query)
 
 	// Generate autocomplete suggestions from the search results.
 	suggestions := generateSuggestionsFromResults(results)

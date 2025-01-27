@@ -1,19 +1,19 @@
 package handlers
 
 import (
-	"groupie-tracker/data" // Import the package for fetching artist data
+	// Import the package for fetching artist data
 	"groupie-tracker/models" // Import the models package which contains the Artist struct
-	"log" // Package for logging errors or messages
-	"net/http" // Package for handling HTTP requests and responses
-	"strconv" // Package for converting strings to integers
-	"strings" // Package for string manipulation
+	"log"                    // Package for logging errors or messages
+	"net/http"               // Package for handling HTTP requests and responses
+	"strconv"                // Package for converting strings to integers
+	"strings"                // Package for string manipulation
 )
 
 // HandleArtist is an HTTP handler function that processes requests for artist details
 func HandleArtist(w http.ResponseWriter, r *http.Request) {
 	// Extract the artist ID from the URL path by trimming the "/artist/" prefix
 	id := strings.TrimPrefix(r.URL.Path, "/artist/")
-	
+
 	// If the ID is empty, return a 400 Bad Request response with an error message
 	if id == "" {
 		RenderErrorTemplate(w, http.StatusBadRequest, "Invalid artist ID")
@@ -31,22 +31,14 @@ func HandleArtist(w http.ResponseWriter, r *http.Request) {
 	// Declare a variable to hold the selected artist
 	var artistSelected *models.Artist
 
-	// Fetch the list of all artists
-	artists, err := data.FetchArtists()
-	// If there's an error fetching data, return a 500 Internal Server Error response
-	if err != nil {
-		RenderErrorTemplate(w, http.StatusInternalServerError, "unable to fetch artists")
-		return
-	}
-
 	// If the provided artist ID exceeds the number of available artists, return a 400 Bad Request response
-	if idInt > len(artists) {
+	if idInt > len(Artists) {
 		RenderErrorTemplate(w, http.StatusBadRequest, "Artist ID does not exist")
 		return
 	}
 
 	// Iterate through the list of artists to find the one matching the given ID
-	for _, artist := range artists {
+	for _, artist := range Artists {
 		if artist.ID == idInt {
 			artistSelected = &artist // Assign the matched artist to the artistSelected variable
 			break
