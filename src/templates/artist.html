@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{.Artist.Name}} - Groupie Tracker</title>
     <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        #map {
+            height: 400px;
+            width: 100%;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+    </style>
 </head>
 <body>
     <header>
@@ -40,7 +50,8 @@
         </div>
         
         <div class="concert-section">
-            <h3>Concert Schedule</h3>
+            <h3>Concert Locations</h3>
+            <div id="map"></div>
             <div class="concert-grid">
                 {{range $location, $dates := .Artist.RelationsData.DatesLocations}}
                 <div class="concert-card">
@@ -55,5 +66,47 @@
             </div>
         </div>
     </div>
+    <script>
+        async function initMap() {
+            const map = L.map('map').setView([20, 0], 2);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+    
+            try {
+                const locations = {{.Locations}};
+                console.log('Locations data:', locations);
+    
+                if (!Array.isArray(locations)) {
+                    throw new Error('Locations is not an array');
+                }
+    
+                const bounds = L.latLngBounds();
+    
+                for (const location of locations) {
+                    console.log('Processing location:', location);
+                    // Use lowercase property names to match the JSON
+                    if (location.lat && location.lng) {
+                        const marker = L.marker([location.lat, location.lng])
+                            .addTo(map)
+                            .bindPopup(`<h3>${location.name}</h3><p>Dates: ${location.dates.join(', ')}</p>`);
+                        
+                        bounds.extend([location.lat, location.lng]);
+                    } else {
+                        console.warn('Invalid coordinates for location:', location);
+                    }
+                }
+    
+                if (bounds.isValid()) {
+                    map.fitBounds(bounds);
+                }
+            } catch (error) {
+                console.error('Error in initMap:', error);
+                console.error('Stack trace:', error.stack);
+            }
+        }
+    
+        window.onload = initMap;
+    </script>
 </body>
 </html>

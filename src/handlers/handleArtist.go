@@ -1,19 +1,29 @@
 package handlers
 
 import (
-	"groupie-tracker/data" // Import the package for fetching artist data
+	"encoding/json"
+	"groupie-tracker/data"   // Import the package for fetching artist data
 	"groupie-tracker/models" // Import the models package which contains the Artist struct
-	"log" // Package for logging errors or messages
-	"net/http" // Package for handling HTTP requests and responses
-	"strconv" // Package for converting strings to integers
-	"strings" // Package for string manipulation
+	"groupie-tracker/utils"
+	"html/template" // Package for string manipulation
+	"log"           // Package for logging errors or messages
+	"net/http"      // Package for handling HTTP requests and responses
+	"strconv"       // Package for converting strings to integers
+	"strings"
 )
+
+type LocationWithCoords struct {
+	Name  string   `json:"name"`
+	Lat   float64  `json:"lat"`
+	Lng   float64  `json:"lng"`
+	Dates []string `json:"dates"`
+}
 
 // HandleArtist is an HTTP handler function that processes requests for artist details
 func HandleArtist(w http.ResponseWriter, r *http.Request) {
 	// Extract the artist ID from the URL path by trimming the "/artist/" prefix
 	id := strings.TrimPrefix(r.URL.Path, "/artist/")
-	
+
 	// If the ID is empty, return a 400 Bad Request response with an error message
 	if id == "" {
 		RenderErrorTemplate(w, http.StatusBadRequest, "Invalid artist ID")
@@ -53,13 +63,59 @@ func HandleArtist(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Prepare the data to be passed to the HTML template
-	data := struct {
-		Artist *models.Artist // Embed the artist data into the structure
-	}{
-		Artist: artistSelected,
+	// Inside HandleArtist function, after finding artistSelected
+	if artistSelected == nil {
+		log.Printf("Artist is nil")
+		RenderErrorTemplate(w, http.StatusNotFound, "Artist not found")
+		return
 	}
 
+	// Debug log for RelationsData
+	log.Printf("Artist Relations Data: %+v", artistSelected.RelationsData)
+	log.Printf("Dates Locations: %+v", artistSelected.RelationsData.DatesLocations)
+
+	// Get coordinates for each location
+	var locations []LocationWithCoords
+	for location, dates := range artistSelected.RelationsData.DatesLocations {
+		log.Printf("Processing location: %s with dates: %v", location, dates)
+		coords, err := utils.GetCoordinates(location)
+		if err != nil {
+			log.Printf("Error getting coordinates for %s: %v", location, err)
+			continue
+		}
+
+		locationWithCoords := LocationWithCoords{
+			Name:  location,
+			Lat:   coords.Lat,
+			Lng:   coords.Lng,
+			Dates: dates,
+		}
+		locations = append(locations, locationWithCoords)
+		log.Printf("Added location with coordinates: %+v", locationWithCoords)
+	}
+
+	var locationsJSON []byte
+	if len(locations) == 0 {
+		locationsJSON = []byte("[]") // Empty array instead of null
+	} else {
+		var err error
+		locationsJSON, err = json.Marshal(locations)
+		if err != nil {
+			log.Printf("Error marshaling locations: %v", err)
+			RenderErrorTemplate(w, http.StatusInternalServerError, "Error processing location data")
+			return
+		}
+	}
+
+	log.Printf("Final JSON string: %s", string(locationsJSON))
+
+	data := struct {
+		Artist    *models.Artist
+		Locations template.JS
+	}{
+		Artist:    artistSelected,
+		Locations: template.JS(string(locationsJSON)),
+	}
 	// Render the artist details using the "artist.html" template
 	err = Templates.ExecuteTemplate(w, "artist.html", data)
 	// If there's an error rendering the template, log the error and return a 500 Internal Server Error response
