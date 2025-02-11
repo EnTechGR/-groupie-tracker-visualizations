@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 )
 
@@ -16,60 +17,65 @@ type GeoLocation struct {
 }
 
 type OpenMeteoResponse struct {
-    Results []struct {
-        Name      string  `json:"name"`
-        Latitude  float64 `json:"latitude"`
-        Longitude float64 `json:"longitude"`
-    } `json:"results"`
+	Results []struct {
+		Name      string  `json:"name"`
+		Latitude  float64 `json:"latitude"`
+		Longitude float64 `json:"longitude"`
+	} `json:"results"`
 }
 
 func GetCoordinates(location string) (*GeoLocation, error) {
-    log.Printf("Getting coordinates for location: %s", location)
-    encodedLocation := url.QueryEscape(location)
-    apiURL := fmt.Sprintf("https://geocoding-api.open-meteo.com/v1/search?name=%s&count=1", encodedLocation)
+	// Try different variations of the location name
+	variations := []string{
+		location,
+		strings.ReplaceAll(location, ", ", ","), // Try without space after comma
+		strings.Split(location, ",")[0],         // Try just the city name
+	}
 
-    client := &http.Client{
-        Timeout: 10 * time.Second,
-    }
+	for _, searchTerm := range variations {
+		log.Printf("Trying variation: %s", searchTerm)
+		encodedLocation := url.QueryEscape(searchTerm)
+		apiURL := fmt.Sprintf("https://geocoding-api.open-meteo.com/v1/search?name=%s&count=10&language=en", encodedLocation)
 
-    req, err := http.NewRequest("GET", apiURL, nil)
-    if err != nil {
-        log.Printf("Error creating request: %v", err)
-        return nil, err
-    }
+		client := &http.Client{
+			Timeout: 10 * time.Second,
+		}
 
-    resp, err := client.Do(req)
-    if err != nil {
-        log.Printf("Error making request: %v", err)
-        return nil, err
-    }
-    defer resp.Body.Close()
+		req, err := http.NewRequest("GET", apiURL, nil)
+		if err != nil {
+			continue
+		}
 
-    body, err := io.ReadAll(resp.Body)
-    if err != nil {
-        log.Printf("Error reading response body: %v", err)
-        return nil, err
-    }
+		resp, err := client.Do(req)
+		if err != nil {
+			continue
+		}
+		defer resp.Body.Close()
 
-    log.Printf("Raw response for %s: %s", location, string(body))
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			continue
+		}
 
-    var result OpenMeteoResponse
-    if err := json.Unmarshal(body, &result); err != nil {
-        log.Printf("Error unmarshaling JSON: %v", err)
-        return nil, err
-    }
+		log.Printf("Raw response for %s: %s", searchTerm, string(body))
 
-    if len(result.Results) == 0 {
-        log.Printf("No results found for location: %s", location)
-        return nil, fmt.Errorf("no coordinates found for location: %s", location)
-    }
+		var result OpenMeteoResponse
+		if err := json.Unmarshal(body, &result); err != nil {
+			continue
+		}
 
-    location_data := result.Results[0]
-    log.Printf("Successfully found coordinates for %s: lat=%f, lng=%f", 
-        location, location_data.Latitude, location_data.Longitude)
+		if len(result.Results) > 0 {
+			location_data := result.Results[0]
+			log.Printf("Successfully found coordinates for %s: lat=%f, lng=%f",
+				location, location_data.Latitude, location_data.Longitude)
 
-    return &GeoLocation{
-        Lat: location_data.Latitude,
-        Lng: location_data.Longitude,
-    }, nil
+			return &GeoLocation{
+				Lat: location_data.Latitude,
+				Lng: location_data.Longitude,
+			}, nil
+		}
+	}
+
+	// If we get here, none of the variations worked
+	return nil, fmt.Errorf("no coordinates found for location: %s", location)
 }
