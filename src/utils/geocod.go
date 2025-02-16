@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -24,23 +25,68 @@ type OpenMeteoResponse struct {
 	} `json:"results"`
 }
 
-func GetCoordinates(location string) (*GeoLocation, error) {
-	// Try different variations of the location name
+// Fetch coordinates asynchronously using Goroutines
+func GetCoordinatesAsync(locations []string) map[string]*GeoLocation {
+	var wg sync.WaitGroup
+	results := make(map[string]*GeoLocation)
+	mu := sync.Mutex{} // Prevent race conditions when writing to results map
+	ch := make(chan struct {
+		location string
+		geo      *GeoLocation
+	}, len(locations))
+
+	// Worker pool (limits concurrent requests to avoid API overload)
+	workerLimit := 5
+	sem := make(chan struct{}, workerLimit)
+
+	for _, location := range locations {
+		wg.Add(1)
+		go func(loc string) {
+			defer wg.Done()
+			sem <- struct{}{} // Acquire worker slot
+			defer func() { <-sem }() // Release worker slot
+
+			geo, err := fetchCoordinates(loc)
+			if err != nil {
+				log.Printf("Failed to fetch %s: %v", loc, err)
+				return
+			}
+			ch <- struct {
+				location string
+				geo      *GeoLocation
+			}{location: loc, geo: geo}
+		}(location)
+	}
+
+	// Close the channel once all goroutines finish
+	go func() {
+		wg.Wait()
+		close(ch)
+	}()
+
+	// Collect results
+	for res := range ch {
+		mu.Lock()
+		results[res.location] = res.geo
+		mu.Unlock()
+	}
+
+	return results
+}
+
+// Function to fetch a single location's coordinates
+func fetchCoordinates(location string) (*GeoLocation, error) {
 	variations := []string{
 		location,
-		strings.ReplaceAll(location, ", ", ","), // Try without space after comma
-		strings.Split(location, ",")[0],         // Try just the city name
+		strings.ReplaceAll(location, ", ", ","),
+		strings.Split(location, ",")[0],
 	}
 
 	for _, searchTerm := range variations {
-		log.Printf("Trying variation: %s", searchTerm)
 		encodedLocation := url.QueryEscape(searchTerm)
 		apiURL := fmt.Sprintf("https://geocoding-api.open-meteo.com/v1/search?name=%s&count=10&language=en", encodedLocation)
 
-		client := &http.Client{
-			Timeout: 10 * time.Second,
-		}
-
+		client := &http.Client{Timeout: 5 * time.Second}
 		req, err := http.NewRequest("GET", apiURL, nil)
 		if err != nil {
 			continue
@@ -57,25 +103,18 @@ func GetCoordinates(location string) (*GeoLocation, error) {
 			continue
 		}
 
-		//log.Printf("Raw response for %s: %s", searchTerm, string(body))
-
 		var result OpenMeteoResponse
 		if err := json.Unmarshal(body, &result); err != nil {
 			continue
 		}
 
 		if len(result.Results) > 0 {
-			location_data := result.Results[0]
-			//log.Printf("Successfully found coordinates for %s: lat=%f, lng=%f",
-			//	location, location_data.Latitude, location_data.Longitude)
-
 			return &GeoLocation{
-				Lat: location_data.Latitude,
-				Lng: location_data.Longitude,
+				Lat: result.Results[0].Latitude,
+				Lng: result.Results[0].Longitude,
 			}, nil
 		}
 	}
 
-	// If we get here, none of the variations worked
 	return nil, fmt.Errorf("no coordinates found for location: %s", location)
 }
