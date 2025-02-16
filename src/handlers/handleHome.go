@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"groupie-tracker/data" // Import the package to fetch data about artists
-	"groupie-tracker/filter"
+	"groupie-tracker/utils"
 	"groupie-tracker/models" // Import the package defining models like Artist
 	"net/http"               // Package for handling HTTP requests and responses
 	"text/template"          // Package for rendering templates
@@ -30,12 +30,12 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	availableLocations := filter.GetUniqueLocations(artists)
+	availableLocations := utils.GetUniqueLocations(artists)
 	// Prepare the data to pass to the HTML template
 	// The data contains a slice of Artist objects
 	data := struct {
 		Artists            []models.Artist
-		AvailableLocations []filter.LocationsByCountry
+		AvailableLocations []utils.LocationsByCountry
 	}{
 		Artists:            artists, // Use all artists, not filtered
 		AvailableLocations: availableLocations,

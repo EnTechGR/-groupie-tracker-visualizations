@@ -1,4 +1,4 @@
-package filter
+package utils
 
 import (
 	"groupie-tracker/models"

@@ -89,7 +89,7 @@
                     if (location.lat && location.lng) {
                         const marker = L.marker([location.lat, location.lng])
                             .addTo(map)
-                            .bindPopup(`<h3>${location.name}</h3><p>Dates: ${location.dates.join(', ')}</p>`);
+                            .bindPopup(`<h3>${location.name}</h3><p>Dates: <br> ${location.dates.join(', <br>')}</p>`);
                         
                         bounds.extend([location.lat, location.lng]);
                     } else {

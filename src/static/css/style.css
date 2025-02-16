@@ -19,6 +19,8 @@
     box-sizing: border-box;
 }
 
+
+
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: var(--background-color);
@@ -544,7 +546,7 @@ input[type="range"]:focus::-moz-range-thumb {
 }
 
 .concert-section h3 {
-    color: var(--text-color);
+    color: black;
     margin-bottom: 1.5rem;
     padding-bottom: 0.5rem;
     border-bottom: 2px solid var(--accent-color);

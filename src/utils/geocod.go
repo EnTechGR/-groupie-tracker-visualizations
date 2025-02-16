@@ -57,7 +57,7 @@ func GetCoordinates(location string) (*GeoLocation, error) {
 			continue
 		}
 
-		log.Printf("Raw response for %s: %s", searchTerm, string(body))
+		//log.Printf("Raw response for %s: %s", searchTerm, string(body))
 
 		var result OpenMeteoResponse
 		if err := json.Unmarshal(body, &result); err != nil {
@@ -66,8 +66,8 @@ func GetCoordinates(location string) (*GeoLocation, error) {
 
 		if len(result.Results) > 0 {
 			location_data := result.Results[0]
-			log.Printf("Successfully found coordinates for %s: lat=%f, lng=%f",
-				location, location_data.Latitude, location_data.Longitude)
+			//log.Printf("Successfully found coordinates for %s: lat=%f, lng=%f",
+			//	location, location_data.Latitude, location_data.Longitude)
 
 			return &GeoLocation{
 				Lat: location_data.Latitude,

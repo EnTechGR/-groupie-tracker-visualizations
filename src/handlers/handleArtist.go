@@ -71,13 +71,13 @@ func HandleArtist(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Debug log for RelationsData
-	log.Printf("Artist Relations Data: %+v", artistSelected.RelationsData)
-	log.Printf("Dates Locations: %+v", artistSelected.RelationsData.DatesLocations)
+	//log.Printf("Artist Relations Data: %+v", artistSelected.RelationsData)
+	//log.Printf("Dates Locations: %+v", artistSelected.RelationsData.DatesLocations)
 
 	// Get coordinates for each location
 	var locations []LocationWithCoords
 	for location, dates := range artistSelected.RelationsData.DatesLocations {
-		log.Printf("Processing location: %s with dates: %v", location, dates)
+		//log.Printf("Processing location: %s with dates: %v", location, dates)
 		coords, err := utils.GetCoordinates(location)
 		if err != nil {
 			log.Printf("Error getting coordinates for %s: %v", location, err)
@@ -91,7 +91,7 @@ func HandleArtist(w http.ResponseWriter, r *http.Request) {
 			Dates: dates,
 		}
 		locations = append(locations, locationWithCoords)
-		log.Printf("Added location with coordinates: %+v", locationWithCoords)
+		//log.Printf("Added location with coordinates: %+v", locationWithCoords)
 	}
 
 	var locationsJSON []byte
@@ -107,7 +107,7 @@ func HandleArtist(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	log.Printf("Final JSON string: %s", string(locationsJSON))
+	//log.Printf("Final JSON string: %s", string(locationsJSON))
 
 	data := struct {
 		Artist    *models.Artist
