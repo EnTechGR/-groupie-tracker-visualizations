@@ -4,15 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{.Artist.Name}} - Groupie Tracker</title>
+
+    <!-- Stylesheets -->
     <link rel="stylesheet" href="/static/css/style.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Turf.js/6.5.0/turf.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- JavaScript Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Turf.js/6.5.0/turf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Injected JSON Data from Backend -->
     <script>
-        window.locationsData = {{ .Locations }};
+        window.locationsData = {{ .Locations }}; // Stores concert locations data globally
     </script>
+
+    <!-- Custom JavaScript -->
     <script src="/static/javascripts/geoloc.js"></script>
 
 </head>
@@ -21,6 +29,7 @@
         <a href="/" class="back-button">← Back</a>
         <h1>{{.Artist.Name}}</h1>
     </header>
+
     <div class="artist-detail">
         <div class="artist-info">
             <div class="left-column">
@@ -36,6 +45,7 @@
                     </div>
                 </div>
             </div>
+
             <div class="info-content">
                 <h2>{{.Artist.Name}}</h2>
                 <div class="info-section">
@@ -48,14 +58,17 @@
                 </div>
             </div>
         </div>
-        
+
+        <!-- Concert Locations and Map Section -->
         <div class="concert-section">
             <h3>Concert Locations</h3>
-            <div id="map"></div>
+            <div id="map"></div> <!-- Map container -->
+            
             <div id="slider-container">
                 <p id="time-label">Concert: </p>
-                <div id="time-slider"></div>
+                <div id="time-slider"></div> <!-- Time slider -->
             </div>
+
             <div class="concert-grid">
                 {{range $location, $dates := .Artist.RelationsData.DatesLocations}}
                 <div class="concert-card">
@@ -70,81 +83,5 @@
             </div>
         </div>
     </div>
-    <script>
-        async function initMap() {
-            const map = L.map('map').setView([20, 0], 2);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap contributors'
-            }).addTo(map);
-    
-            const locations = {{.Locations}}; // Your JSON data from Go backend
-    
-            if (!Array.isArray(locations) || locations.length === 0) {
-                console.error("No valid locations found!");
-                return;
-            }
-    
-            // 🔹 Step 1: Sort locations by earliest date
-            locations.sort((a, b) => new Date(a.dates[0]) - new Date(b.dates[0]));
-    
-            // 🔹 Step 2: Create markers and store them
-            let markers = [];
-            let coordinates = [];
-            
-            locations.forEach(location => {
-                if (location.lat && location.lng) {
-                    let marker = L.marker([location.lat, location.lng])
-                        .bindPopup(`<h3 style="color:black">${location.name}</h3><p>Dates: <br> ${location.dates.join(', <br>')}</p>`);
-                    
-                    markers.push(marker);
-                    coordinates.push([location.lng, location.lat]); // Turf uses [lng, lat]
-                }
-            });
-    
-            // 🔹 Step 3: Create a path using Turf.js
-            if (coordinates.length > 1) {
-                let line = turf.lineString(coordinates);
-                let geojsonLayer = L.geoJSON(line, {
-                    style: { color: 'blue', weight: 3 }
-                }).addTo(map);
-            }
-    
-            // 🔹 Step 4: Add slider
-            let slider = document.getElementById("time-slider");
-            let output = document.getElementById("time-label");
-    
-            noUiSlider.create(slider, {
-                start: 0,
-                step: 1,
-                range: {
-                    min: 0,
-                    max: markers.length - 1
-                }
-            });
-    
-            slider.noUiSlider.on("update", (values) => {
-                let index = Math.round(values[0]);
-                output.textContent = `Concert: ${locations[index].name} on ${locations[index].dates[0]}`;
-                
-                // Show only markers up to the selected index
-                markers.forEach((marker, i) => {
-                    if (i <= index) {
-                        marker.addTo(map);
-                    } else {
-                        marker.remove();
-                    }
-                });
-    
-                map.setView([locations[index].lat, locations[index].lng], 6);
-            });
-    
-            // Initialize with first concert
-            markers[0].addTo(map);
-            map.setView([locations[0].lat, locations[0].lng], 6);
-        }
-    
-        window.onload = initMap;
-    </script>
-    
 </body>
 </html>
