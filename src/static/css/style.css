@@ -12,6 +12,13 @@
     --card-background: #1e2024;
 }
 
+#map {
+    height: 400px;
+    width: 100%;
+    margin: 20px 0;
+    border-radius: 8px;
+}
+
 /* Base Styles */
 * {
     margin: 0;
@@ -19,7 +26,14 @@
     box-sizing: border-box;
 }
 
-
+#slider-container {
+    width: 80%;
+    margin: 20px auto;
+}
+#time-slider {
+    width: 100%;
+    margin-top: 10px;
+}
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;

@@ -5,34 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{.Artist.Name}} - Groupie Tracker</title>
     <link rel="stylesheet" href="/static/css/style.css">
-    <!-- Turf.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Turf.js/6.5.0/turf.min.js"></script>
-
-    <!-- noUiSlider -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
-
-    <style>
-        #slider-container {
-            width: 80%;
-            margin: 20px auto;
-        }
-        #time-slider {
-            width: 100%;
-            margin-top: 10px;
-        }
-    </style>
-
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <style>
-        #map {
-            height: 400px;
-            width: 100%;
-            margin: 20px 0;
-            border-radius: 8px;
-        }
-    </style>
+    <script>
+        window.locationsData = {{ .Locations }};
+    </script>
+    <script src="/static/javascripts/geoloc.js"></script>
+
 </head>
 <body>
     <header>
