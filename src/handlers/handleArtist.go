@@ -1,8 +1,7 @@
 package handlers
 
 import (
-	"encoding/json"
-	"groupie-tracker/data"   // Import the package for fetching artist data
+	"encoding/json"          // Import the package for fetching artist data
 	"groupie-tracker/models" // Import the models package which contains the Artist struct
 	"groupie-tracker/utils"  // Import utils for async coordinate fetching
 	"html/template"
@@ -34,21 +33,14 @@ func HandleArtist(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Fetch all artists
-	artists, err := data.FetchArtists()
-	if err != nil {
-		RenderErrorTemplate(w, http.StatusInternalServerError, "unable to fetch artists")
-		return
-	}
-
-	if idInt > len(artists) {
+	if idInt > len(Artists) {
 		RenderErrorTemplate(w, http.StatusBadRequest, "Artist ID does not exist")
 		return
 	}
 
 	// Find the selected artist
 	var artistSelected *models.Artist
-	for _, artist := range artists {
+	for _, artist := range Artists {
 		if artist.ID == idInt {
 			artistSelected = &artist
 			break
