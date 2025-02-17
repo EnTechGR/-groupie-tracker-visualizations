@@ -2,6 +2,7 @@ package utils
 
 import (
 	"groupie-tracker/models"
+	"math"
 	"net/http"
 	"sort"
 	"strconv"
@@ -174,4 +175,39 @@ func GetUniqueLocations(artists []models.Artist) []LocationsByCountry {
 	})
 
 	return locations
+}
+
+// CreationDateMinMax finds the minimum and maximum creation dates of artists
+func CreationDateMinMax(artists []models.Artist) (int, int) {
+	min := math.MaxInt32
+	max := math.MinInt32
+
+	for _, artist := range artists {
+		if artist.CreationDate < min {
+			min = artist.CreationDate
+		}
+		if artist.CreationDate > max {
+			max = artist.CreationDate
+		}
+	}
+
+	return min, max
+}
+
+// FirstAlbumMinMax finds the minimum and maximum first album years of artists
+func FirstAlbumMinMax(artists []models.Artist) (int, int) {
+	min := math.MaxInt32
+	max := math.MinInt32
+
+	for _, artist := range artists {
+		year, _ := strconv.Atoi(strings.Split(artist.FirstAlbum, "-")[2])
+		if year < min {
+			min = year
+		}
+		if year > max {
+			max = year
+		}
+	}
+
+	return min, max
 }

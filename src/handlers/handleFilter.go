@@ -3,8 +3,8 @@ package handlers
 import (
 	"encoding/json"
 	"groupie-tracker/data"
-	"groupie-tracker/utils"
 	"groupie-tracker/models"
+	"groupie-tracker/utils"
 	"net/http"
 )
 
@@ -30,15 +30,18 @@ func FilterArtistsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	creationDateMin, creationDateMax := utils.CreationDateMinMax(artists)
+	albumMin, albumMax := utils.FirstAlbumMinMax(artists)
+
 	// Create a Filters object and extract filter parameters from the request
 	filters := utils.Filters{
-		CreationDateMin: utils.GetIntParam(r, "CreationDateMin", 1960), // Default min year: 1960
-		CreationDateMax: utils.GetIntParam(r, "CreationDateMax", 2024), // Default max year: 2024
-		FirstAlbumMin:   utils.GetIntParam(r, "albumMin", 1960),        // Default min first album year: 1960
-		FirstAlbumMax:   utils.GetIntParam(r, "albumMax", 2024),        // Default max first album year: 2024
-		MemberMin:       utils.GetIntParam(r, "memberMin", 1),          // Default min members: 1
-		MemberMax:       utils.GetIntParam(r, "memberMax", 8),          // Default max members: 8
-		Locations:       r.Form["locations"],                            // List of location filters
+		CreationDateMin: utils.GetIntParam(r, "CreationDateMin", creationDateMin), // Default min year: 1960
+		CreationDateMax: utils.GetIntParam(r, "CreationDateMax", creationDateMax), // Default max year: 2024
+		FirstAlbumMin:   utils.GetIntParam(r, "albumMin", albumMin),               // Default min first album year: 1960
+		FirstAlbumMax:   utils.GetIntParam(r, "albumMax", albumMax),               // Default max first album year: 2024
+		MemberMin:       utils.GetIntParam(r, "memberMin", 1),                     // Default min members: 1
+		MemberMax:       utils.GetIntParam(r, "memberMax", 8),                     // Default max members: 8
+		Locations:       r.Form["locations"],                                      // List of location filters
 	}
 
 	// Filter the artists based on the specified filters

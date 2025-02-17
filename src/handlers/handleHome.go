@@ -1,11 +1,11 @@
 package handlers
 
 import (
-	"groupie-tracker/data" // Import the package to fetch data about artists
-	"groupie-tracker/utils"
+	"groupie-tracker/data"   // Import the package to fetch data about artists
 	"groupie-tracker/models" // Import the package defining models like Artist
-	"net/http"               // Package for handling HTTP requests and responses
-	"text/template"          // Package for rendering templates
+	"groupie-tracker/utils"
+	"net/http"      // Package for handling HTTP requests and responses
+	"text/template" // Package for rendering templates
 )
 
 // Global variable for pre-parsed HTML templates
@@ -30,15 +30,26 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	creationDateMin, creationDateMax := utils.CreationDateMinMax(artists)
+	albumMin, albumMax := utils.FirstAlbumMinMax(artists)
+
 	availableLocations := utils.GetUniqueLocations(artists)
 	// Prepare the data to pass to the HTML template
 	// The data contains a slice of Artist objects
 	data := struct {
 		Artists            []models.Artist
 		AvailableLocations []utils.LocationsByCountry
+		CreationDateMin    int
+		CreationDateMax    int
+		AlbumMin           int
+		AlbumMax           int
 	}{
 		Artists:            artists, // Use all artists, not filtered
 		AvailableLocations: availableLocations,
+		CreationDateMin:    creationDateMin,
+		CreationDateMax:    creationDateMax,
+		AlbumMin:           albumMin,
+		AlbumMax:           albumMax,
 	}
 
 	// Render the "index.html" template with the prepared data

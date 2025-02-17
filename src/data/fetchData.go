@@ -1,4 +1,5 @@
 package data
+
 import (
 	"encoding/json"
 	"fmt"
@@ -9,11 +10,14 @@ import (
 	"os"
 	"sync"
 )
+
 // FetchArtists retrieves artist data from the API and their related information.
 // This is the main function that orchestrates the entire data fetching process.
 // It first fetches the basic artist information, then concurrently fetches related
 // data (locations, concert dates, and relations) for each artist.
 func FetchArtists() ([]models.Artist, error) {
+
+	fmt.Println("Fetching artists...")
 	// Get the API URL from environment variable "myData"
 	resp, err := http.Get(os.Getenv("myData"))
 	if err != nil {
@@ -70,6 +74,7 @@ func FetchArtists() ([]models.Artist, error) {
 	// Return the fully populated artist slice
 	return artists, nil
 }
+
 // fetchRelatedDataAsync concurrently fetches all related data for a single artist.
 // This includes locations, concert dates, and relations data.
 // The function launches three goroutines simultaneously to fetch data in parallel.
@@ -121,6 +126,7 @@ func fetchRelatedDataAsync(artist *models.Artist) error {
 	// Return nil if all operations succeeded
 	return nil
 }
+
 // fetchAndUnmarshal performs an HTTP GET request and unmarshals the JSON response.
 // This is a utility function used by fetchRelatedDataAsync to handle the common
 // pattern of fetching JSON data and parsing it into a struct.
