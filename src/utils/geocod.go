@@ -85,9 +85,11 @@ func GetCoordinatesAsync(locations []string) map[string]*GeoLocation {
 func fetchCoordinates(location string) (*GeoLocation, error) {
 	// Generate variations of the location name to improve match accuracy
 	variations := []string{
-		location,                            // Original name
+		location,                              // Original name
 		strings.ReplaceAll(location, ", ", ","), // Remove spaces after commas
-		strings.Split(location, ",")[0],     // Use only the city name if available
+		strings.Split(location, ",")[0],       // Use only the city name if available
+		strings.ReplaceAll(location, " ", "-"), // Replace spaces with dashes
+		strings.ReplaceAll(strings.Split(location, ",")[0], " ", "-"), // City name with dashes
 	}
 
 	// Try fetching coordinates using each variation
