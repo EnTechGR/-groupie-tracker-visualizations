@@ -35,12 +35,12 @@
                     <h3>Creation Date</h3>
                     <div class="range-filter">
                         <div class="range-slider">
-                            <input type="range" name="CreationDateMin" min="1960" max="2024" value="1960" class="range-min">
-                            <input type="range" name="CreationDateMax" min="1960" max="2024" value="2024" class="range-max">
+                            <input type="range" name="CreationDateMin" min="{{.CreationDateMin}}" max="{{.CreationDateMax}}" value={{.CreationDateMin}} class="range-min">
+                            <input type="range" name="CreationDateMax" min="{{.CreationDateMin}}" max="{{.CreationDateMax}}" value={{.CreationDateMax}} class="range-max">
                             <div class="slider-track"></div>
                         </div>
                         <div class="range-values">
-                            <span>1960</span> - <span>2024</span>
+                            <span>{{.CreationDateMin}}</span> - <span>{{.CreationDateMax}}</span>
                         </div>
                     </div>
                 </div>
@@ -48,8 +48,8 @@
                     <h3>First Album Year</h3>
                     <div class="range-filter">
                         <div class="range-slider">
-                            <input type="range" name="albumMin" min="1960" max="2024" value="1960" class="range-min">
-                            <input type="range" name="albumMax" min="1960" max="2024" value="2024" class="range-max">
+                            <input type="range" name="albumMin" min={{.AlbumMin}} max={{.AlbumMax}} value={{.AlbumMin}} class="range-min">
+                            <input type="range" name="albumMax" min={{.AlbumMin}} max={{.AlbumMax}} value={{.AlbumMax}} class="range-max">
                             <div class="slider-track"></div>
                         </div>
                         <div class="range-values">
