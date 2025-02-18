@@ -4,7 +4,7 @@ import (
 	"encoding/json"          // Import the package for fetching artist data
 	"groupie-tracker/models" // Import the models package which contains the Artist struct
 	"groupie-tracker/utils"  // Import utils for async coordinate fetching
-	"html/template"
+	//"html/template"
 	"log"
 	"net/http"
 	"strconv"
@@ -89,10 +89,10 @@ func HandleArtist(w http.ResponseWriter, r *http.Request) {
 	// Prepare template data
 	data := struct {
 		Artist    *models.Artist
-		Locations template.JS
+		Locations string
 	}{
 		Artist:    artistSelected,
-		Locations: template.JS(string(locationsJSON)),
+		Locations: string(locationsJSON),
 	}
 
 	// Render the template
