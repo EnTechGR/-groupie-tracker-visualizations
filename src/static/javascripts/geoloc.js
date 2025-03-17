@@ -46,13 +46,10 @@ async function initMap() {
         }
     });
 
-    // 🔹 Step 3: Create a path using Turf.js
-    if (coordinates.length > 1) {
-        let line = turf.lineString(coordinates);
-        let geojsonLayer = L.geoJSON(line, {
-            style: { color: 'blue', weight: 3 }
-        }).addTo(map);
-    }
+    // 🔹 Step 3: Initialize empty path (NO full path at start)
+    let geojsonLayer = L.geoJSON(null, { 
+        style: { color: 'blue', weight: 3 }
+    }).addTo(map);
 
     // 🔹 Step 4: Add slider
     let slider = document.getElementById("time-slider");
@@ -79,9 +76,20 @@ async function initMap() {
                 marker.remove();
             }
         });
-
+    
+        // 🔹 Prevent error: Only draw path if there are at least 2 points
+        let partialCoordinates = coordinates.slice(0, index + 1);
+        if (partialCoordinates.length > 1) {
+            let line = turf.lineString(partialCoordinates);
+            geojsonLayer.clearLayers(); // Remove old path
+            geojsonLayer.addData(line); // Add updated path
+        } else {
+            geojsonLayer.clearLayers(); // Ensure path is cleared if only 1 point exists
+        }
+    
         map.setView([locations[index].lat, locations[index].lng], 6);
     });
+    
 
     // Initialize with first concert
     markers[0].addTo(map);
