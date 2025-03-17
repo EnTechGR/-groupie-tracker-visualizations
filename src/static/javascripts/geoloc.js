@@ -12,7 +12,25 @@ async function initMap() {
     }
 
     // 🔹 Step 1: Sort locations by earliest date
-    locations.sort((a, b) => new Date(a.dates[0]) - new Date(b.dates[0]));
+    function parseCustomDate(dateStr) {
+        let parts = dateStr.split("-"); // Split "26-01-2020" into ["26", "01", "2020"]
+        if (parts.length === 3) {
+            return new Date(parts[2], parts[1] - 1, parts[0]); // Convert to YYYY, MM (0-based), DD
+        }
+        return null;
+    }
+    
+    locations.sort((a, b) => {
+        let dateA = parseCustomDate(a.dates[0]);
+        let dateB = parseCustomDate(b.dates[0]);
+    
+        if (!dateA || !dateB || isNaN(dateA) || isNaN(dateB)) {
+            console.warn("Invalid date detected:", a.dates[0], b.dates[0]);
+            return 0;
+        }
+    
+        return dateA - dateB;
+    });
 
     // 🔹 Step 2: Create markers and store them
     let markers = [];
