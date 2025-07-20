@@ -96,7 +96,7 @@ func fetchCoordinates(location string) (*GeoLocation, error) {
 	for _, searchTerm := range variations {
 		encodedLocation := url.QueryEscape(searchTerm) // Encode location for URL
 		apiURL := fmt.Sprintf(
-			"https://geocoding-api.open-meteo.com/v1/search?name=%s&count=10&language=en",
+			"https://geocoding-api.open-meteo.com/v1/search?name=%s&count=100&language=en",
 			encodedLocation,
 		)
 
