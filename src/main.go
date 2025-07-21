@@ -17,6 +17,7 @@ func main() {
 	if err := handlers.InitializeArtists(); err != nil {
 		log.Fatalf("Failed to initialize artists: %v", err)
 	}
+	
 	// Serve static files such as CSS, JavaScript, and images from the "static" directory.
 	// Using http.FileServer ensures efficient handling of static resources.
 	fs := http.FileServer(http.Dir("static"))

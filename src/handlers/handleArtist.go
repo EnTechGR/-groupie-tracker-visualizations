@@ -4,6 +4,7 @@ import (
 	"encoding/json"          // Import the package for fetching artist data
 	"groupie-tracker/models" // Import the models package which contains the Artist struct
 	"groupie-tracker/utils"  // Import utils for async coordinate fetching
+
 	//"html/template"
 	"log"
 	"net/http"
@@ -54,13 +55,13 @@ func HandleArtist(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Extract unique locations from artist's concert data
-	var locationNames []string
+	locationCountryMap := make(map[string]string)
 	for location := range artistSelected.RelationsData.DatesLocations {
-		locationNames = append(locationNames, location)
+		locationCountryMap[location] = deriveCountryCode(location)
 	}
 
 	// Fetch coordinates asynchronously
-	coordinatesMap := utils.GetCoordinatesAsync(locationNames)
+	coordinatesMap := utils.GetCoordinatesAsync(locationCountryMap)
 
 	// Map fetched coordinates to artist locations
 	var locations []LocationWithCoords
@@ -101,4 +102,25 @@ func HandleArtist(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Error rendering template: %v", err)
 		RenderErrorTemplate(w, http.StatusInternalServerError, "could not execute template")
 	}
+}
+
+// deriveCountryCode tries to extract the country code from a location string.
+func deriveCountryCode(location string) string {
+    countryCodeMap := map[string]string{
+        "USA":         "US",
+        "United States": "US",
+        "New Zealand": "NZ",
+        "Japan":       "JP",
+        // Add more mappings as needed
+    }
+
+    parts := strings.Split(location, ",")
+    if len(parts) > 1 {
+        country := strings.TrimSpace(parts[len(parts)-1])
+        if code, ok := countryCodeMap[country]; ok {
+            return code
+        }
+    }
+
+    return "" // fallback if no match
 }
