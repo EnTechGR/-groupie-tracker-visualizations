@@ -1,4 +1,4 @@
-# 🎵 Groupie Tracker- Filters
+# 🎵 Groupie Tracker
 
 A dynamic web application that visualizes and filters artist/band data with an elegant and responsive user interface.
 
