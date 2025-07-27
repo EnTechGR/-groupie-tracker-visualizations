@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Groupie Tracker</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/javascripts/searchBar.js"></script>
+    <script src="/static/javascripts/filter.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Groupie Tracker</h1>
+        <div class="header-controls">
+            <button class="filter-toggle-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                </svg>
+                <span class="tooltip">Toggle Filters</span>
+            </button>
+            <div class="search-container">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search artists, members, locations...">
+                    <div id="suggestions" class="suggestions-container"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <div class="content-wrapper">
+        <!-- Filters sidebar - initially hidden -->
+        <div class="filters-sidebar filters-hidden">
+            <h2>Filters</h2>
+            <form class="filter-content">
+                <div class="filter-section">
+                    <h3>Creation Date</h3>
+                    <div class="range-filter">
+                        <div class="range-slider">
+                            <input type="range" name="CreationDateMin" min="{{.CreationDateMin}}" max="{{.CreationDateMax}}" value={{.CreationDateMin}} class="range-min">
+                            <input type="range" name="CreationDateMax" min="{{.CreationDateMin}}" max="{{.CreationDateMax}}" value={{.CreationDateMax}} class="range-max">
+                            <div class="slider-track"></div>
+                        </div>
+                        <div class="range-values">
+                            <span>{{.CreationDateMin}}</span> - <span>{{.CreationDateMax}}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="filter-section">
+                    <h3>First Album Year</h3>
+                    <div class="range-filter">
+                        <div class="range-slider">
+                            <input type="range" name="albumMin" min={{.AlbumMin}} max={{.AlbumMax}} value={{.AlbumMin}} class="range-min">
+                            <input type="range" name="albumMax" min={{.AlbumMin}} max={{.AlbumMax}} value={{.AlbumMax}} class="range-max">
+                            <div class="slider-track"></div>
+                        </div>
+                        <div class="range-values">
+                            <span>1960</span> - <span>2024</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="filter-section">
+                    <h3>Number of Members</h3>
+                    <div class="range-filter">
+                        <div class="range-slider">
+                            <input type="range" name="memberMin" min="1" max="8" value="1" class="range-min">
+                            <input type="range" name="memberMax" min="1" max="8" value="8" class="range-max">
+                            <div class="slider-track"></div>
+                        </div>
+                        <div class="range-values">
+                            <span>1</span> - <span>8</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="filter-section">
+                    <h3>Locations</h3>
+                    <div class="locations-filter">
+                        {{range .AvailableLocations}}
+                        <div class="country-section">
+                            <div class="country-header" data-country="{{.Country}}">
+                                <span>{{.Country}}</span>
+                                <svg class="arrow-icon" viewBox="0 0 24 24">
+                                    <path d="M7 10l5 5 5-5z"/>
+                                </svg>
+                            </div>
+                            <div class="cities-container">
+                                {{range .Cities}}
+                                <label class="location-checkbox">
+                                    <input type="checkbox" name="locations" value="{{.}}">
+                                    <span>{{.}}</span>
+                                </label>
+                                {{end}}
+                            </div>
+                        </div>
+                        {{end}}
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button type="reset" class="reset-button">Reset All</button>
+                </div>
+            </form>
+        </div>
+        <!-- Main content -->
+        <div class="main-content">
+            <div class="artist-grid">
+                {{range .Artists}}
+                <a href="/artist/{{.ID}}" class="artist-card">
+                    <img src="{{.Image}}" alt="{{.Name}}" loading="lazy">
+                    <div class="card-content">
+                        <h2>{{.Name}}</h2>
+                        <p class="creation-date">Since {{.CreationDate}}</p>
+                        <p class="first-album">First Album: {{.FirstAlbum}}</p>
+                    </div>
+                </a>
+                {{end}}
+            </div>
+            <div class="no-results" style="display: none">
+                <p>No artists found matching your filters.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
